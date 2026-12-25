@@ -100,6 +100,8 @@ function Routes() {
         {/* Dev builds only (app/dev-sign-in.tsx): the simulator's ticket sign-in. */}
         <Stack.Screen name="dev-sign-in" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* Apple / Google sign-in hand-back (app/sso-callback.tsx). */}
+      <Stack.Screen name="sso-callback" options={{ headerShown: false, animation: 'none' }} />
       {/* Testing: ivywolf://reset-onboarding clears the first-run state. */}
       <Stack.Screen name="reset-onboarding" options={{ headerShown: false, animation: 'none' }} />
     </Stack>

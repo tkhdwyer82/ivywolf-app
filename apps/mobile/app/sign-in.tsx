@@ -1,19 +1,67 @@
 // apps/mobile/app/sign-in.tsx
-// Email code, one screen: an existing account gets a sign-in code, a new email gets a sign-up code.
+// Sign in (P1, Figma 3189:3245). Full-bleed backdrop (the desert-quarry film once it's added, its still until then)
+// under a 10 % dim, the white IVY mark in the middle, and three 247 × 36 buttons near the foot: Continue with Apple
+// (ink), Continue with Google (white, hairline), Continue with email (outline) and the Terms line.
+// Apple and Google go through Clerk's SSO (they must be switched on in the Clerk dashboard). Email opens the email-code
+// form over the same backdrop: an existing account gets a sign-in code, a new email gets a sign-up code.
 
-import { useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { isClerkAPIResponseError, useSignIn, useSignUp } from '@clerk/clerk-expo'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { isClerkAPIResponseError, useSignIn, useSignUp, useSSO } from '@clerk/clerk-expo'
+import { Image } from 'expo-image'
+import * as AuthSession from 'expo-auth-session'
+import * as WebBrowser from 'expo-web-browser'
+import { StatusBar } from 'expo-status-bar'
+import { SymbolView } from 'expo-symbols'
+import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { color, space, type } from '@/lib/theme'
 
-type Step = { kind: 'email' } | { kind: 'code'; mode: 'sign-in' | 'sign-up' }
+WebBrowser.maybeCompleteAuthSession()
+
+const STILL = require('@/assets/onboarding/signin-still.jpg')
+const LOGO = require('@/assets/onboarding/ivy-logo.png')
+const GOOGLE_G = require('@/assets/onboarding/google-g.png')
+/** Drop the film in assets/onboarding/signin.mp4 and set: const SIGNIN_FILM: VideoSource | null = require('@/assets/onboarding/signin.mp4') */
+const SIGNIN_FILM: VideoSource | null = null
+const TERMS = 'https://ivywolf.com.au/terms'
+const PRIVACY = 'https://ivywolf.com.au/privacy'
+
+const P1 = { ink: '#1C1C1F', cream: '#F4F2ED', line: '#DED9D4' } as const
+
+type Step = { kind: 'choose' } | { kind: 'email' } | { kind: 'code'; mode: 'sign-in' | 'sign-up' }
 
 export default function SignIn() {
   const signIn = useSignIn()
   const signUp = useSignUp()
+  const { startSSOFlow } = useSSO()
+  const insets = useSafeAreaInsets()
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
-  const [step, setStep] = useState<Step>({ kind: 'email' })
+  const [step, setStep] = useState<Step>({ kind: 'choose' })
+  const [ssoBusy, setSsoBusy] = useState<'apple' | 'google' | null>(null)
+  const [player, setPlayer] = useState<VideoPlayer | null>(null)
+
+  // Warm the browser so the Apple / Google sheet opens quickly (Android); the film loops muted behind everything.
+  useEffect(() => {
+    WebBrowser.warmUpAsync().catch(() => {})
+    let p: VideoPlayer | null = null
+    if (SIGNIN_FILM) {
+      p = createVideoPlayer(SIGNIN_FILM)
+      p.muted = true
+      p.loop = true
+      p.audioMixingMode = 'mixWithOthers'
+      p.play()
+      setPlayer(p)
+    }
+    return () => {
+      WebBrowser.coolDownAsync().catch(() => {})
+      if (p) {
+        p.pause()
+        p.release()
+      }
+    }
+  }, [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -48,6 +96,24 @@ export default function SignIn() {
     }
   }
 
+  async function sso(provider: 'apple' | 'google') {
+    if (ssoBusy) return
+    setSsoBusy(provider)
+    setError(null)
+    try {
+      const { createdSessionId, setActive } = await startSSOFlow({
+        strategy: provider === 'apple' ? 'oauth_apple' : 'oauth_google',
+        redirectUrl: AuthSession.makeRedirectUri({ scheme: 'ivywolf', path: 'sso-callback' }),
+      })
+      if (createdSessionId && setActive) await setActive({ session: createdSessionId })
+      // No session and no error: she closed the sheet. Nothing to say.
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setSsoBusy(null)
+    }
+  }
+
   async function verify() {
     if (!signIn.isLoaded || !signUp.isLoaded || step.kind !== 'code') return
     setBusy(true)
@@ -72,69 +138,176 @@ export default function SignIn() {
     }
   }
 
-  return (
-    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <View style={styles.body}>
-        <Text style={type.title}>Ivy Wolf</Text>
-        <Text style={[type.meta, styles.tagline]}>The object is for thinking. The platform is for what you thought.</Text>
+  const backdrop = (
+    <>
+      <Image source={STILL} style={StyleSheet.absoluteFill} contentFit="cover" />
+      {player ? <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} /> : null}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.10)' }]} />
+    </>
+  )
 
-        {step.kind === 'email' ? (
-          <TextInput
-            style={styles.input}
-            placeholder="you@example.com"
-            placeholderTextColor={color.unsure}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-            onSubmitEditing={sendCode}
-          />
-        ) : (
-          <>
-            <Text style={type.meta}>We sent a code to {email.trim()}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="6-digit code"
-              placeholderTextColor={color.unsure}
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              value={code}
-              onChangeText={setCode}
-              onSubmitEditing={verify}
-            />
-          </>
-        )}
-
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-
-        <Pressable
-          style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}
-          onPress={step.kind === 'email' ? sendCode : verify}
-          disabled={busy}
-          accessibilityRole="button"
-        >
-          {busy ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.buttonText}>{step.kind === 'email' ? 'Send code' : 'Continue'}</Text>
-          )}
-        </Pressable>
-
-        {step.kind === 'code' ? (
-          <Pressable onPress={() => { setStep({ kind: 'email' }); setCode('') }}>
-            <Text style={[type.meta, styles.back]}>Use a different email</Text>
+  if (step.kind === 'choose') {
+    return (
+      <View style={styles.root}>
+        <StatusBar style="dark" />
+        {backdrop}
+        <View style={styles.logoWrap} pointerEvents="none">
+          <Image source={LOGO} style={styles.logo} contentFit="contain" accessibilityLabel="IVY" />
+        </View>
+        <View style={[styles.choices, { paddingBottom: insets.bottom + 24 }]}>
+          {error ? <Text style={styles.ssoError}>{error}</Text> : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => sso('apple')}
+            style={({ pressed }) => [styles.choice, styles.apple, pressed && styles.pressed]}
+          >
+            {ssoBusy === 'apple' ? (
+              <ActivityIndicator color={P1.cream} />
+            ) : (
+              <>
+                <SymbolView name="apple.logo" size={14} tintColor={P1.cream} />
+                <Text style={[styles.choiceText, { color: P1.cream }]}>Continue with Apple</Text>
+              </>
+            )}
           </Pressable>
-        ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => sso('google')}
+            style={({ pressed }) => [styles.choice, styles.google, pressed && styles.pressed]}
+          >
+            {ssoBusy === 'google' ? (
+              <ActivityIndicator color={P1.ink} />
+            ) : (
+              <>
+                <Image source={GOOGLE_G} style={styles.icon} contentFit="contain" />
+                <Text style={styles.choiceText}>Continue with Google</Text>
+              </>
+            )}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setError(null)
+              setStep({ kind: 'email' })
+            }}
+            style={({ pressed }) => [styles.choice, styles.emailChoice, pressed && styles.pressed]}
+          >
+            <SymbolView name="envelope" size={14} tintColor={P1.ink} />
+            <Text style={styles.choiceText}>Continue with email</Text>
+          </Pressable>
+          <Text style={styles.terms}>
+            By continuing you agree to the{' '}
+            <Text style={styles.link} onPress={() => Linking.openURL(TERMS)}>
+              Terms
+            </Text>{' '}
+            and{' '}
+            <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY)}>
+              Privacy
+            </Text>
+            .
+          </Text>
+        </View>
       </View>
-    </KeyboardAvoidingView>
+    )
+  }
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="dark" />
+      {backdrop}
+      <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+        <View style={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
+          <View style={styles.sheet}>
+            <Text style={type.title}>{step.kind === 'email' ? 'Continue with email' : 'Check your email'}</Text>
+
+            {step.kind === 'email' ? (
+              <TextInput
+                style={styles.input}
+                placeholder="you@example.com"
+                placeholderTextColor={color.unsure}
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                autoFocus
+                value={email}
+                onChangeText={setEmail}
+                onSubmitEditing={sendCode}
+              />
+            ) : (
+              <>
+                <Text style={type.meta}>We sent a code to {email.trim()}</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="6-digit code"
+                  placeholderTextColor={color.unsure}
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  value={code}
+                  onChangeText={setCode}
+                  onSubmitEditing={verify}
+                />
+              </>
+            )}
+
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+
+            <Pressable
+              style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}
+              onPress={step.kind === 'email' ? sendCode : verify}
+              disabled={busy}
+              accessibilityRole="button"
+            >
+              {busy ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.buttonText}>{step.kind === 'email' ? 'Send code' : 'Continue'}</Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setError(null)
+                setCode('')
+                setStep(step.kind === 'code' ? { kind: 'email' } : { kind: 'choose' })
+              }}
+            >
+              <Text style={[type.meta, styles.back]}>{step.kind === 'code' ? 'Use a different email' : 'Back'}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.paper },
-  body: { flex: 1, justifyContent: 'center', paddingHorizontal: space.xl, gap: space.m },
-  tagline: { marginBottom: space.xl },
+  root: { flex: 1, backgroundColor: P1.cream },
+  // The mark sits on the screen's centre line, as in Figma (62 × 22 at y 414 of 852); the PNG carries its soft shadow.
+  logoWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 90, height: 51 },
+  choices: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', gap: 9 },
+  choice: {
+    width: 247,
+    height: 36,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  apple: { backgroundColor: P1.ink },
+  google: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: P1.line },
+  emailChoice: { borderWidth: 1, borderColor: 'rgba(28,28,31,0.6)' },
+  pressed: { opacity: 0.85 },
+  icon: { width: 14, height: 14 },
+  choiceText: { fontSize: 13, fontWeight: '500', color: P1.ink },
+  terms: { marginTop: 11, fontSize: 10, color: 'rgba(28,28,31,0.8)' },
+  link: { textDecorationLine: 'underline' },
+  ssoError: { color: color.accent, fontSize: 13, marginBottom: 4, paddingHorizontal: 40, textAlign: 'center' },
+  screen: { flex: 1 },
+  body: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.l },
+  sheet: { backgroundColor: P1.cream, borderRadius: 24, padding: space.xl, gap: space.m },
   input: {
     backgroundColor: color.card,
     borderColor: color.line,
