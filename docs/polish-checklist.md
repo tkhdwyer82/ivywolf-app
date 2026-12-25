@@ -73,3 +73,5 @@ apart. `scripts/build-ios.sh` prints the line to add after each build.
 | 40 | main | fd328bf |
 | 41 | PREVIEW: onboarding-intro (built, not submitted: JSON read failed) | 31f51ef |
 | 42 | PREVIEW: onboarding-intro | 1ad92b9 |
+| 43 | PREVIEW: onboarding-intro | be5eba0 |
+| 44 | PREVIEW: onboarding-intro | ee48a80 |
