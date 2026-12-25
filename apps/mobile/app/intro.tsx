@@ -2,10 +2,11 @@
 // First launch intro (P0, Figma 3209:3241): the CRT intro film full-bleed, sound on, played once, with a small
 // "Skip ›" pill top right. When it ends or she skips, it's marked seen and the guards in app/_layout.tsx move her on
 // (to sign in, or straight into setup if she's already signed in). The film ships inside the app
-// (assets/onboarding/intro.mp4), so it starts instantly and works offline on the very first open.
+// (assets/onboarding/intro.mp4), so it starts instantly and works offline on the very first open. Leaving the app
+// and coming back resumes it.
 
 import { useCallback, useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native'
 import { BlurView } from 'expo-blur'
 import { SymbolView } from 'expo-symbols'
 import { useFocusEffect } from 'expo-router'
@@ -40,6 +41,19 @@ export default function Intro() {
   useEffect(() => {
     if (!player) return
     const sub = player.addListener('playToEnd', () => markIntroSeen())
+    return () => sub.remove()
+  }, [player])
+
+  // iOS pauses the film when she leaves the app; coming back, it carries on from where it stopped (or, if it
+  // finished while away, she moves on) instead of sitting on a frozen frame.
+  useEffect(() => {
+    if (!player) return
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return
+      const d = player.duration
+      if (d > 0 && player.currentTime >= d - 0.25) markIntroSeen()
+      else player.play()
+    })
     return () => sub.remove()
   }, [player])
 
