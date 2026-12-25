@@ -57,7 +57,7 @@ if $local_build; then
   # 2. Build on this Mac, into an .ipa
   echo "Building locally ($message)…"
   ipa="$(mktemp -d)/ivywolf.ipa"
-  npx eas-cli build --platform ios --profile preview --local --non-interactive --output "$ipa" \
+  npx --yes eas-cli build --platform ios --profile preview --local --non-interactive --output "$ipa" \
     || stop "local eas build failed; nothing was submitted ($message)"
   [[ -s "$ipa" ]] || stop "local eas build made no .ipa; nothing was submitted ($message)"
   number=$(unzip -p "$ipa" 'Payload/*.app/Info.plist' | plutil -extract CFBundleVersion raw -o - -) \
@@ -65,22 +65,22 @@ if $local_build; then
   echo "✓ build $number built ($message): $ipa"
 
   # 3. Submit that .ipa, as its own step
-  npx eas-cli submit --platform ios --profile preview --path "$ipa" --non-interactive \
-    || stop "SUBMISSION FAILED: build $number ($message) built but is NOT on TestFlight. Retry: cd apps/mobile && npx eas-cli submit --platform ios --profile preview --path $ipa"
+  npx --yes eas-cli submit --platform ios --profile preview --path "$ipa" --non-interactive \
+    || stop "SUBMISSION FAILED: build $number ($message) built but is NOT on TestFlight. Retry: cd apps/mobile && npx --yes eas-cli submit --platform ios --profile preview --path $ipa"
   echo "✓ build $number submitted to TestFlight"
 else
   # 2. Build, and wait for it
   echo "Building ($message)…"
   out=$(mktemp)
-  npx eas-cli build --platform ios --profile preview --non-interactive --wait --json --message "$message" > "$out" \
+  npx --yes eas-cli build --platform ios --profile preview --non-interactive --wait --json --message "$message" > "$out" \
     || stop "eas build failed; nothing was submitted ($message)"
   number=$(node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))[0]; if (b.status !== "FINISHED") process.exit(1); console.log(b.appBuildVersion)' "$out") \
     || stop "eas build didn't finish; nothing was submitted ($message). Details: $out"
   echo "✓ build $number built ($message)"
 
   # 3. Submit, as its own step
-  npx eas-cli submit --platform ios --profile preview --latest --non-interactive \
-    || stop "SUBMISSION FAILED: build $number ($message) built but is NOT on TestFlight. Retry: cd apps/mobile && npx eas-cli submit --platform ios --profile preview --latest"
+  npx --yes eas-cli submit --platform ios --profile preview --latest --non-interactive \
+    || stop "SUBMISSION FAILED: build $number ($message) built but is NOT on TestFlight. Retry: cd apps/mobile && npx --yes eas-cli submit --platform ios --profile preview --latest"
   echo "✓ build $number submitted to TestFlight"
 fi
 
