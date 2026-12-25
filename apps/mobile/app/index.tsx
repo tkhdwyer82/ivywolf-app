@@ -5,7 +5,7 @@
 // sits among the ideas. An idea with links is a deck (1742:2): swipe it through its links, and its lines draw in each
 // link's project hue. Project chips filter it — an idea appears under its own project and under every project it's
 // linked into; all ink, the selected one underlined, no My things chip. The header has My things, search and the
-// avatar (Voice notes); the nav is Home · Explore · ⊕ · Mini (1739:2–14). The header collapses Pinterest-style
+// avatar (Profile, with the Pro | Pro + Creator switch); the nav is Home · Explore · ⊕ · Mini (1739:2–14). The header collapses Pinterest-style
 // (components/CollapsingHeader.tsx): the logo row slides away on scroll-down and back on any scroll-up; the chips
 // stay, under an always-opaque status bar.
 // No blank state (rule 1): before the first card exists Home is First open (L1, 170:5) — Ivy's one line, "Say an
@@ -71,6 +71,7 @@ import { MyThingsIcon } from '@/components/MyThingsIcon'
 import { AvatarInitials } from '@/components/AvatarInitials'
 import { HomeDirectionTile } from '@/components/HomeDirectionTile'
 import { useOpenCredit } from '@/components/useOpenCredit'
+import { useOnboarding } from '@/lib/onboarding'
 import { dismissForToday, directionOfDay, directionPicture, type HomeDirection } from '@/lib/directionOfDay'
 import { dismissDirection, saveDirection } from '@/lib/directions'
 import type { Picture, ReferencePicture } from '@/lib/picture'
@@ -139,6 +140,8 @@ function HomeScreen() {
 
   // Today's direction (one a day) and its picture: the first stock reference, else the project's hue.
   const [direction, setDirection] = useState<HomeDirection | null>(null)
+  // Pro (Profile switch, F5): work only — the daily direction tile is inspiration, so it waits for Pro + Creator.
+  const pro = useOnboarding().state.use === 'pro'
   const [directionRef, setDirectionRef] = useState<ReferencePicture | null>(null)
   const loadDirection = useCallback(async () => {
     const d = await directionOfDay(supabase).catch(() => null)
@@ -226,8 +229,8 @@ function HomeScreen() {
   const deckLines = useRef<LinkLinesHandle>(null)
   const pinned = useMemo(() => pinnedOf(visible), [visible])
   const rows = useMemo(
-    () => toRows(groupByDay(visible.filter((i) => !i.pinnedAt)), project === null ? direction : null),
-    [visible, project, direction]
+    () => toRows(groupByDay(visible.filter((i) => !i.pinnedAt)), project === null && !pro ? direction : null),
+    [visible, project, direction, pro]
   )
   // A board's 3-up: two more pictures from its thread.
   const trioOf = useCallback(
@@ -447,7 +450,7 @@ function toRows(groups: DayGroup[], direction: HomeDirection | null): Row[] {
 
 
 /**
- * The logo row's right: My things (Ivy, B.6 — her own 44 pt tap), search and the avatar (Voice notes). No + — adding
+ * The logo row's right: My things (Ivy, B.6 — her own 44 pt tap), search and the avatar (Profile, F5; Voice notes from there). No + — adding
  * lives on the ⊕'s long-press. The avatar is her photo, else her initials (AvatarInitials); the generic profile glyph
  * shows only until Clerk has loaded her.
  */
@@ -459,7 +462,7 @@ function HeaderActions() {
       <Pressable onPress={() => router.push('/search')} hitSlop={TAP_SLOP} accessibilityRole="button" accessibilityLabel="Search">
         <SymbolView name="magnifyingglass" tintColor={colour.Ink} size={size.icon} />
       </Pressable>
-      <Pressable onPress={() => router.push('/notes')} hitSlop={TAP_SLOP} style={styles.avatar} accessibilityRole="button" accessibilityLabel="Voice notes">
+      <Pressable onPress={() => router.push('/profile')} hitSlop={TAP_SLOP} style={styles.avatar} accessibilityRole="button" accessibilityLabel="Profile">
         {user ? (
           <AvatarInitials name={user.fullName ?? user.firstName ?? user.primaryEmailAddress?.emailAddress} uri={user.hasImage ? user.imageUrl : null} size={size.icon} testID="home-avatar" />
         ) : (
