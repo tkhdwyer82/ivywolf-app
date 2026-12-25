@@ -4,7 +4,7 @@
 // same choice as setup's "How will you use Ivy?" (P2), saved on the phone (lib/onboarding). Under it one line on what
 // the mode does and "See your feed →" back to Home. Pro + Creator adds the lime Creator Hub. Then Created (her ideas,
 // newest first) and Saved (her projects).
-// Not yet: Edit profile (its place shows Voice notes, the screen the avatar used to open) and the Ivy Mini status line.
+// Your map opens the goal map (app/map). Not yet: Edit profile (its place shows Voice notes, the screen the avatar used to open) and the Ivy Mini status line.
 
 import { useCallback, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -128,6 +128,9 @@ export default function Profile() {
               <Text style={s.pillText}>Creator Hub</Text>
             </Pressable>
           ) : null}
+          <Pressable onPress={() => router.push('/map')} style={({ pressed }) => [s.pill, pressed && s.pressed]} accessibilityRole="button">
+            <Text style={s.pillText}>Your map</Text>
+          </Pressable>
           <Pressable onPress={() => router.push('/notes')} style={({ pressed }) => [s.pill, pressed && s.pressed]} accessibilityRole="button">
             <Text style={s.pillText}>Voice notes</Text>
           </Pressable>

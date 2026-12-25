@@ -75,6 +75,10 @@ function Routes() {
           name="notes"
           options={{ title: 'Voice notes', headerBackTitle: 'Home', headerStyle: { backgroundColor: color.paper } }}
         />
+        <Stack.Screen name="map/index" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="map/new" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="map/island/[i]" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="map/step/[i]/[s]" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
         <Stack.Screen name="profile" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
         <Stack.Screen name="trash" options={{ title: 'Trash', headerBackTitle: 'Voice notes', headerStyle: { backgroundColor: color.paper } }} />
         <Stack.Screen name="record" options={{ headerShown: false, presentation: 'fullScreenModal' }} />

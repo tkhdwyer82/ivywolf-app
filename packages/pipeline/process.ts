@@ -40,6 +40,7 @@ export {
   type ExtractOutcome,
 } from './recipes'
 export { transcribe } from './transcribe'
+export { draftGoalMap, clampDates, GoalMapDraft } from './goalMap'
 // For the MCP server's search_ideas (apps/web/lib/mcp/handlers.ts): the same embedding and similarity threading uses.
 export { embed } from './embed'
 export { cosine } from './threading'
