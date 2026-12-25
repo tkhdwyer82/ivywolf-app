@@ -1,6 +1,9 @@
 // apps/mobile/app/_layout.tsx
 // Clerk wraps everything; signed-out users only ever see /sign-in. Signed in: Home (/) and the screens it opens —
 // no tab bar; the nav trio (components/Nav.tsx) is the navigation: Home · ⊕ · Mini. Search opens from Home's header.
+// First run (lib/onboarding): the intro film (/intro) shows once before anything else; after sign-in, setup
+// (/onboarding/use → permissions → dream → sealed) shows once before Home. The guards pick the first screen she may
+// see, so the order of the groups below matters.
 
 import { ClerkProvider, useAuth } from '@clerk/clerk-expo'
 import { tokenCache } from '@clerk/clerk-expo/token-cache'
@@ -9,17 +12,27 @@ import { useEffect } from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { color, hero } from '@/lib/theme'
+import { loadOnboarding, useOnboarding } from '@/lib/onboarding'
 
 const PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!
 
 function Routes() {
   const { isLoaded, isSignedIn } = useAuth()
+  const onboarding = useOnboarding()
+  useEffect(() => {
+    loadOnboarding()
+  }, [])
   useReminderTaps(isLoaded && !!isSignedIn)
-  if (!isLoaded) return null
+  if (!isLoaded || !onboarding.loaded) return null
+  const { introSeen, completed } = onboarding.state
 
   return (
     <Stack screenOptions={{ contentStyle: { backgroundColor: color.paper }, headerShadowVisible: false }}>
-      <Stack.Protected guard={isSignedIn}>
+      {/* P0: the intro film, once, before sign-in (or before setup for someone already signed in). */}
+      <Stack.Protected guard={!introSeen}>
+        <Stack.Screen name="intro" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!isSignedIn && introSeen && completed}>
         <Stack.Screen name="index" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
         <Stack.Screen name="idea/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
         <Stack.Screen name="idea/transcript/[id]" options={{ headerShown: false, presentation: 'modal', contentStyle: { backgroundColor: '#FAFAF7' } }} />
@@ -73,11 +86,22 @@ function Routes() {
         <Stack.Screen name="recipe/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
         <Stack.Screen name="author/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
       </Stack.Protected>
-      <Stack.Protected guard={!isSignedIn}>
+      {/* P2 → P3 → D0/D1 → D2: setup, once, after sign-in. */}
+      <Stack.Protected guard={!!isSignedIn && introSeen && !completed}>
+        <Stack.Screen name="onboarding/use" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#F4F2ED' } }} />
+        <Stack.Screen name="onboarding/permissions" options={{ headerShown: false, contentStyle: { backgroundColor: '#F4F2ED' } }} />
+        <Stack.Screen name="onboarding/dream" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#2A2016' } }} />
+        <Stack.Screen name="onboarding/sealed" options={{ headerShown: false, animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#2A2016' } }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn && introSeen}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn}>
         {/* Dev builds only (app/dev-sign-in.tsx): the simulator's ticket sign-in. */}
         <Stack.Screen name="dev-sign-in" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* Testing: ivywolf://reset-onboarding clears the first-run state. */}
+      <Stack.Screen name="reset-onboarding" options={{ headerShown: false, animation: 'none' }} />
     </Stack>
   )
 }
