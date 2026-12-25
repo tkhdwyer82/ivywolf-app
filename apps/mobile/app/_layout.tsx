@@ -13,17 +13,21 @@ import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { color, hero } from '@/lib/theme'
 import { loadOnboarding, useOnboarding } from '@/lib/onboarding'
+import { useFonts } from 'expo-font'
+import { FONT_FILES } from '@/components/onboarding/kit'
 
 const PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!
 
 function Routes() {
   const { isLoaded, isSignedIn } = useAuth()
   const onboarding = useOnboarding()
+  // Space Grotesk / Space Mono for the first-run screens; if they fail to load, the system font stands in.
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES)
   useEffect(() => {
     loadOnboarding()
   }, [])
   useReminderTaps(isLoaded && !!isSignedIn)
-  if (!isLoaded || !onboarding.loaded) return null
+  if (!isLoaded || !onboarding.loaded || (!fontsLoaded && !fontError)) return null
   const { introSeen, completed } = onboarding.state
 
   return (

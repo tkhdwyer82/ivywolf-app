@@ -12,7 +12,7 @@ import { StatusBar } from 'expo-status-bar'
 import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
 import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
 import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
-import { ob } from '@/components/onboarding/kit'
+import { font, ob } from '@/components/onboarding/kit'
 
 /** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
 const PORTAL_FILM: VideoSource | null = null
@@ -99,6 +99,6 @@ const s = StyleSheet.create({
     shadowRadius: 60,
   },
   centre: { position: 'absolute', left: 24, right: 24, top: '42%', alignItems: 'center' },
-  welcome: { fontSize: 34, fontWeight: '500', color: ob.sand, letterSpacing: -0.5, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 },
-  line: { fontSize: 15, color: ob.sand, marginTop: 10, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
+  welcome: { fontFamily: font.medium, fontSize: 34, color: ob.sand, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 },
+  line: { fontFamily: font.regular, fontSize: 17, color: ob.sand, marginTop: 10, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
 })

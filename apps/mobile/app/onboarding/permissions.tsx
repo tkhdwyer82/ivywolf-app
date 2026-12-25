@@ -8,7 +8,7 @@ import { Linking, StyleSheet, Switch, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio'
 import * as ImagePicker from 'expo-image-picker'
-import { ob, Page, PrimaryButton, Step, Title } from '@/components/onboarding/kit'
+import { font, ob, Page, PrimaryButton, Step, Title } from '@/components/onboarding/kit'
 import { markPermissionsSeen } from '@/lib/onboarding'
 
 type Key = 'mic' | 'photos' | 'notifications'
@@ -117,6 +117,6 @@ const s = StyleSheet.create({
     paddingVertical: 14,
   },
   rowText: { flex: 1, paddingRight: 12 },
-  rowTitle: { fontSize: 16, fontWeight: '500', color: ob.ink },
-  rowWhy: { fontSize: 12, color: ob.muted, marginTop: 3 },
+  rowTitle: { fontFamily: font.medium, fontSize: 16, color: ob.ink },
+  rowWhy: { fontFamily: font.regular, fontSize: 12, color: ob.muted, marginTop: 3 },
 })

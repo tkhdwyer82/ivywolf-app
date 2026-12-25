@@ -26,7 +26,7 @@ import {
   useOnboarding,
 } from '@/lib/onboarding'
 import { DreamBackdrop, Typewriter } from '@/components/onboarding/DreamBackdrop'
-import { ob } from '@/components/onboarding/kit'
+import { font, ob } from '@/components/onboarding/kit'
 
 const KNOCK_ID = 'ivy-dream-gate-knock'
 
@@ -158,24 +158,25 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#2A2016' },
   body: { flex: 1, paddingHorizontal: 24 },
   form: { marginTop: 48 },
-  again: { fontFamily: ob.mono, fontSize: 10, letterSpacing: 1.6, color: ob.sand, marginBottom: 8, marginLeft: 2 },
+  again: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.88, color: ob.sand, marginBottom: 8, marginLeft: 2 },
   box: {
     minHeight: 120,
     borderRadius: 16,
     padding: 14,
     paddingTop: 14,
-    fontSize: 16,
-    lineHeight: 22,
+    fontFamily: font.regular,
+    fontSize: 17,
+    lineHeight: 23,
     color: ob.sand,
     backgroundColor: 'rgba(40,28,18,0.45)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(245,235,220,0.45)',
     textAlignVertical: 'top',
   },
-  days: { fontSize: 10, color: 'rgba(245,235,220,0.7)', marginTop: 6, marginLeft: 2 },
+  days: { fontFamily: font.mono, fontSize: 10, color: 'rgba(245,235,220,0.7)', marginTop: 6, marginLeft: 2 },
   next: { marginTop: 22, height: 52, borderRadius: 26, backgroundColor: ob.sand, alignItems: 'center', justifyContent: 'center' },
   nextOff: { backgroundColor: 'rgba(245,235,220,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(245,235,220,0.5)' },
-  nextText: { fontSize: 16, fontWeight: '500', color: ob.ink },
+  nextText: { fontFamily: font.medium, fontSize: 16, color: ob.ink },
   closedBody: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
   lock: {
     alignSelf: 'flex-start',
@@ -191,8 +192,8 @@ const s = StyleSheet.create({
     borderColor: 'rgba(245,235,220,0.35)',
     backgroundColor: 'rgba(245,235,220,0.06)',
   },
-  lockClock: { fontFamily: ob.mono, fontSize: 28, fontWeight: '700', color: ob.sand, fontVariant: ['tabular-nums'] },
-  hint: { marginTop: 22, fontSize: 15, lineHeight: 21, color: ob.sand },
+  lockClock: { fontFamily: font.monoBold, fontSize: 26, color: ob.sand },
+  hint: { marginTop: 22, fontFamily: font.regular, fontSize: 15, lineHeight: 21, color: ob.sand },
   knockWrap: { position: 'absolute', left: 24, right: 24, bottom: 0 },
   knock: {
     height: 52,
@@ -205,5 +206,5 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(245,235,220,0.5)',
   },
-  knockText: { fontSize: 15, fontWeight: '500', color: ob.sand },
+  knockText: { fontFamily: font.medium, fontSize: 15, color: ob.sand },
 })

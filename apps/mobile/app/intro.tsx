@@ -13,6 +13,7 @@ import { StatusBar } from 'expo-status-bar'
 import { createVideoPlayer, VideoView, type VideoPlayer } from 'expo-video'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { markIntroSeen } from '@/lib/onboarding'
+import { font } from '@/components/onboarding/kit'
 
 const FILM = require('@/assets/onboarding/intro.mp4')
 
@@ -81,5 +82,5 @@ const s = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.28)',
   },
   skipFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.12)' },
-  skipText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '500' },
+  skipText: { color: 'rgba(255,255,255,0.85)', fontFamily: font.medium, fontSize: 14 },
 })

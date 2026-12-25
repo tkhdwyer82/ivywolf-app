@@ -8,7 +8,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useFocusEffect } from 'expo-router'
 import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
-import { ob } from './kit'
+import { font, ob } from './kit'
 
 /** Drop the cave film in assets/onboarding/dream-gate.mp4 and set: const DREAM_FILM: VideoSource | null = require('@/assets/onboarding/dream-gate.mp4') */
 const DREAM_FILM: VideoSource | null = null
@@ -70,6 +70,6 @@ function TypedLine({ text, faded }: { text: string; faded: boolean }) {
 }
 
 const tw = StyleSheet.create({
-  line: { fontFamily: ob.mono, fontSize: 17, lineHeight: 24, color: ob.sand, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
+  line: { fontFamily: font.monoBold, fontSize: 16, lineHeight: 23, color: ob.sand, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
   cursor: { color: ob.sand, opacity: 0.85 },
 })

@@ -10,14 +10,14 @@ import { Image, type ImageSource } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { chooseUse, getOnboarding, type UseMode } from '@/lib/onboarding'
-import { ob, Page, Step, Title } from '@/components/onboarding/kit'
+import { font, ob, Page, Step, Title } from '@/components/onboarding/kit'
 
 /** Drop licensed photos in assets/onboarding/ and require them here, e.g. creator: require('@/assets/onboarding/creator.jpg'). */
 const CARD_PICTURES: Record<UseMode, ImageSource | null> = { creator: null, pro: null }
 
-const CARDS: { mode: UseMode; title: string; tag: string; tint: [string, string] }[] = [
-  { mode: 'creator', title: 'Building & creating', tag: 'CREATOR / Founder', tint: ['#3A3128', '#1C1C1F'] },
-  { mode: 'pro', title: 'I mostly meet & plan', tag: 'Professional', tint: ['#2B3A36', '#1C1C1F'] },
+const CARDS: { mode: UseMode; title: string; tag: string; bold: boolean; tint: [string, string] }[] = [
+  { mode: 'creator', title: 'Building & creating', tag: 'CREATOR / Founder', bold: true, tint: ['#3A3128', '#1C1C1F'] },
+  { mode: 'pro', title: 'I mostly meet & plan', tag: 'Professional', bold: false, tint: ['#2B3A36', '#1C1C1F'] },
 ]
 
 export default function HowWillYouUse() {
@@ -52,7 +52,7 @@ export default function HowWillYouUse() {
               <LinearGradient colors={c.tint} style={StyleSheet.absoluteFill} />
             )}
             <LinearGradient colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0)']} style={s.shade} />
-            <Text style={s.cardTitle}>{c.title}</Text>
+            <Text style={[s.cardTitle, { fontFamily: c.bold ? font.bold : font.medium }]}>{c.title}</Text>
             <View style={s.tag}>
               <Text style={s.tagText}>{c.tag}</Text>
             </View>
@@ -67,7 +67,7 @@ const s = StyleSheet.create({
   cards: { flex: 1, gap: 12, paddingBottom: 24 },
   card: { flex: 1, borderRadius: 20, overflow: 'hidden', padding: 14, backgroundColor: ob.ink },
   shade: { position: 'absolute', left: 0, right: 0, top: 0, height: 110 },
-  cardTitle: { color: ob.white, fontSize: 22, fontWeight: '500', letterSpacing: -0.3 },
+  cardTitle: { color: ob.white, fontSize: 20 },
   tag: {
     alignSelf: 'flex-start',
     marginTop: 8,
@@ -76,5 +76,5 @@ const s = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: ob.ink,
   },
-  tagText: { color: ob.white, fontFamily: ob.mono, fontSize: 11 },
+  tagText: { color: ob.white, fontFamily: font.monoBold, fontSize: 9, letterSpacing: 0.72 },
 })

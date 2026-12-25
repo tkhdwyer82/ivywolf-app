@@ -16,6 +16,7 @@ import { SymbolView } from 'expo-symbols'
 import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { color, space, type } from '@/lib/theme'
+import { font } from '@/components/onboarding/kit'
 
 WebBrowser.maybeCompleteAuthSession()
 
@@ -301,8 +302,8 @@ const styles = StyleSheet.create({
   emailChoice: { borderWidth: 1, borderColor: 'rgba(28,28,31,0.6)' },
   pressed: { opacity: 0.85 },
   icon: { width: 14, height: 14 },
-  choiceText: { fontSize: 13, fontWeight: '500', color: P1.ink },
-  terms: { marginTop: 11, fontSize: 10, color: 'rgba(28,28,31,0.8)' },
+  choiceText: { fontFamily: font.medium, fontSize: 13, color: P1.ink },
+  terms: { marginTop: 11, fontFamily: font.regular, fontSize: 10, color: 'rgba(28,28,31,0.8)' },
   link: { textDecorationLine: 'underline' },
   ssoError: { color: color.accent, fontSize: 13, marginBottom: 4, paddingHorizontal: 40, textAlign: 'center' },
   screen: { flex: 1 },
@@ -326,6 +327,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: space.s,
   },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  buttonText: { color: '#fff', fontFamily: font.medium, fontSize: 15 },
   back: { textAlign: 'center', marginTop: space.m },
 })
