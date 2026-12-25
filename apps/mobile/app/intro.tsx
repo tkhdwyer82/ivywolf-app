@@ -6,6 +6,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { BlurView } from 'expo-blur'
+import { SymbolView } from 'expo-symbols'
 import { useFocusEffect } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { createVideoPlayer, VideoView, type VideoPlayer } from 'expo-video'
@@ -44,14 +46,19 @@ export default function Intro() {
     <View style={s.root}>
       <StatusBar style="light" />
       {player ? <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} /> : null}
+      {/* Skip (Figma "btn · Skip intro"): 73 × 34 frosted pill, 16 from the right, white 12 % over a blur with a 1 pt
+          white 28 % edge; "Skip" 14 medium and a chevron, both white 85 %. */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Skip intro"
         hitSlop={12}
         onPress={() => markIntroSeen()}
-        style={[s.skip, { top: insets.top + 12 }]}
+        style={({ pressed }) => [s.skip, { top: insets.top + 3 }, pressed && { opacity: 0.7 }]}
       >
-        <Text style={s.skipText}>Skip ›</Text>
+        <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
+        <View style={s.skipFill} />
+        <Text style={s.skipText}>Skip</Text>
+        <SymbolView name="chevron.right" size={11} weight="semibold" tintColor="rgba(255,255,255,0.85)" />
       </Pressable>
     </View>
   )
@@ -62,13 +69,17 @@ const s = StyleSheet.create({
   skip: {
     position: 'absolute',
     right: 16,
-    paddingHorizontal: 14,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.35)',
+    height: 34,
+    borderRadius: 17,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingLeft: 15,
+    paddingRight: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.28)',
   },
-  skipText: { color: '#fff', fontSize: 14, fontWeight: '500' },
+  skipFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.12)' },
+  skipText: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '500' },
 })
