@@ -9,6 +9,7 @@ import { router } from 'expo-router'
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio'
 import * as ImagePicker from 'expo-image-picker'
 import { ob, Page, PrimaryButton, Step, Title } from '@/components/onboarding/kit'
+import { markPermissionsSeen } from '@/lib/onboarding'
 
 type Key = 'mic' | 'photos' | 'notifications'
 type Perm = { granted: boolean; canAskAgain: boolean }
@@ -92,7 +93,13 @@ export default function Permissions() {
         ))}
       </View>
       <View style={{ flex: 1 }} />
-      <PrimaryButton label="Continue" onPress={() => router.push('/onboarding/dream')} />
+      <PrimaryButton
+        label="Continue"
+        onPress={() => {
+          markPermissionsSeen()
+          router.push('/onboarding/dream')
+        }}
+      />
     </Page>
   )
 }

@@ -1,50 +1,104 @@
 // apps/mobile/app/onboarding/sealed.tsx
-// Sealed (D2, Figma 3280:3408): the gate line stays faded behind; "Welcome", then "Your future self will receive this
-// in 365d". A moment later setup is complete and the guards in
-// app/_layout.tsx open Home. A tap anywhere goes straight on.
+// After a real dream: the gate opens (D2a, Figma 3526:3438, the portal film opening from the centre, ~6 s, no text),
+// then sealed (D2, 3280:3408): "Welcome" and "Your future self will receive this in 365d" come in over the open
+// portal, and a moment later setup is complete and the guards in app/_layout.tsx open Home. A tap skips ahead.
+// Until the portal film is added (PORTAL_FILM) a light opening from the centre over the cave backdrop stands in.
 
-import { useEffect } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import { useCallback, useEffect, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { useFocusEffect } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
 import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
-import { DreamBackdrop, Typewriter } from '@/components/onboarding/DreamBackdrop'
+import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
 import { ob } from '@/components/onboarding/kit'
 
-const HOLD_MS = 3600
+/** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
+const PORTAL_FILM: VideoSource | null = null
+const PORTAL_MS = PORTAL_FILM ? 6000 : 2600
+const TEXT_HOLD_MS = 3600
 
 export default function Sealed() {
-  const insets = useSafeAreaInsets()
+  const [phase, setPhase] = useState<'portal' | 'text'>('portal')
+  const [player, setPlayer] = useState<VideoPlayer | null>(null)
+  const glow = useSharedValue(0)
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!PORTAL_FILM) return
+      const p = createVideoPlayer(PORTAL_FILM)
+      p.loop = false
+      p.muted = false
+      p.play()
+      setPlayer(p)
+      return () => {
+        setPlayer(null)
+        p.pause()
+        p.release()
+      }
+    }, []),
+  )
 
   useEffect(() => {
-    const t = setTimeout(completeOnboarding, HOLD_MS)
-    return () => clearTimeout(t)
-  }, [])
+    glow.value = withTiming(1, { duration: PORTAL_MS, easing: Easing.out(Easing.cubic) })
+    const toText = setTimeout(() => setPhase('text'), PORTAL_MS)
+    const toHome = setTimeout(completeOnboarding, PORTAL_MS + TEXT_HOLD_MS)
+    return () => {
+      clearTimeout(toText)
+      clearTimeout(toHome)
+    }
+  }, [glow])
+
+  const portal = useAnimatedStyle(() => ({
+    // The light swells from the centre, then settles back so the words read over the open portal.
+    opacity: interpolate(glow.value, [0, 0.55, 1], [0, 0.85, 0.22]),
+    transform: [{ scale: 0.05 + 3.2 * glow.value }],
+  }))
 
   return (
-    <Pressable style={s.root} onPress={completeOnboarding} accessibilityRole="button" accessibilityLabel="Continue to Ivy">
+    <Pressable
+      style={s.root}
+      onPress={phase === 'portal' ? () => setPhase('text') : completeOnboarding}
+      accessibilityRole="button"
+      accessibilityLabel="Continue to Ivy"
+    >
       <StatusBar style="light" />
-      <DreamBackdrop dim={0.25} />
-      <View style={[s.top, { paddingTop: insets.top + 56 }]}>
-        <Typewriter faded />
-      </View>
-      <View style={s.centre}>
-        <Animated.Text entering={FadeIn.duration(700)} style={s.welcome}>
-          Welcome
-        </Animated.Text>
-        <Animated.Text entering={FadeIn.delay(500).duration(700)} style={s.line}>
-          Your future self will receive this in {DREAM_DAYS}d
-        </Animated.Text>
-      </View>
+      <DreamBackdrop dim={0.15} />
+      {player ? (
+        <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+      ) : (
+        <View style={s.portalWrap} pointerEvents="none">
+          <Animated.View style={[s.portal, portal]} />
+        </View>
+      )}
+      {phase === 'text' ? (
+        <View style={s.centre}>
+          <Animated.Text entering={FadeIn.duration(700)} style={s.welcome}>
+            Welcome
+          </Animated.Text>
+          <Animated.Text entering={FadeIn.delay(500).duration(700)} style={s.line}>
+            Your future self will receive this in {DREAM_DAYS}d
+          </Animated.Text>
+        </View>
+      ) : null}
     </Pressable>
   )
 }
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#2A2016' },
-  top: { paddingHorizontal: 24 },
+  portalWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  portal: {
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: '#FFF4E2',
+    shadowColor: '#FFE9C7',
+    shadowOpacity: 1,
+    shadowRadius: 60,
+  },
   centre: { position: 'absolute', left: 24, right: 24, top: '42%', alignItems: 'center' },
-  welcome: { fontSize: 34, fontWeight: '500', color: ob.sand, letterSpacing: -0.5 },
-  line: { fontSize: 15, color: ob.sand, marginTop: 10, textAlign: 'center' },
+  welcome: { fontSize: 34, fontWeight: '500', color: ob.sand, letterSpacing: -0.5, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 },
+  line: { fontSize: 15, color: ob.sand, marginTop: 10, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
 })

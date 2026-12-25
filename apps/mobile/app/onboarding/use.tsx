@@ -4,11 +4,12 @@
 // in Profile. Tapping a card saves the choice and moves to permissions.
 // The card pictures are placeholders until licensed photos are added (CARD_PICTURES below).
 
+import { useEffect } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image, type ImageSource } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
-import { chooseUse, type UseMode } from '@/lib/onboarding'
+import { chooseUse, getOnboarding, type UseMode } from '@/lib/onboarding'
 import { ob, Page, Step, Title } from '@/components/onboarding/kit'
 
 /** Drop licensed photos in assets/onboarding/ and require them here, e.g. creator: require('@/assets/onboarding/creator.jpg'). */
@@ -20,6 +21,13 @@ const CARDS: { mode: UseMode; title: string; tag: string; tint: [string, string]
 ]
 
 export default function HowWillYouUse() {
+  // Coming back mid-setup (the app was closed, or the door is shut): pick up where she left off.
+  useEffect(() => {
+    const st = getOnboarding()
+    if (st.use && st.permissionsSeen) router.replace('/onboarding/dream')
+    else if (st.use) router.replace('/onboarding/permissions')
+  }, [])
+
   function pick(mode: UseMode) {
     chooseUse(mode)
     router.push('/onboarding/permissions')
