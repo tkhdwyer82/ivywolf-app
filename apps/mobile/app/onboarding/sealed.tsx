@@ -2,7 +2,7 @@
 // After a real dream: the gate opens (D2a, Figma 3526:3438, the portal film opening from the centre, ~6 s, no text),
 // then sealed (D2, 3280:3408): "Welcome" and "Your future self will receive this in 365d" come in over the open
 // portal, and a moment later setup is complete and the guards in app/_layout.tsx open Home. A tap skips ahead.
-// Until the portal film is added (PORTAL_FILM) a light opening from the centre over the cave backdrop stands in.
+// The portal film plays first (PORTAL_FILM); without it, a light opening from the centre over the cave stands in.
 
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -14,8 +14,8 @@ import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
 import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
 import { font, ob } from '@/components/onboarding/kit'
 
-/** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
-const PORTAL_FILM: VideoSource | null = null
+/** Tim's portal film (26 Dec, 6 s): the walk out to the far side of the door. */
+const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4')
 const PORTAL_MS = PORTAL_FILM ? 6000 : 2600
 const TEXT_HOLD_MS = 3600
 
