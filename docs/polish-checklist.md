@@ -71,3 +71,5 @@ apart. `scripts/build-ios.sh` prints the line to add after each build.
 | 38 | PREVIEW: job-b11-capture-one-screen (local) | 9f3ea47 |
 | 39 | PREVIEW: job-b12-library-covers (local) | 344e7d9 |
 | 40 | main | fd328bf |
+| 41 | PREVIEW: onboarding-intro (built, not submitted: JSON read failed) | 31f51ef |
+| 42 | PREVIEW: onboarding-intro | 1ad92b9 |
