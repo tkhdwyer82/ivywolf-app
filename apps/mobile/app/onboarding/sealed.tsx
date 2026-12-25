@@ -1,6 +1,6 @@
 // apps/mobile/app/onboarding/sealed.tsx
 // Sealed (D2, Figma 3280:3408): the gate line stays faded behind; "Welcome", then "Your future self will receive this
-// in 365d", then "Let's make dreams happen." fades in. A moment later setup is complete and the guards in
+// in 365d". A moment later setup is complete and the guards in
 // app/_layout.tsx open Home. A tap anywhere goes straight on.
 
 import { useEffect } from 'react'
@@ -12,7 +12,7 @@ import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
 import { DreamBackdrop, Typewriter } from '@/components/onboarding/DreamBackdrop'
 import { ob } from '@/components/onboarding/kit'
 
-const HOLD_MS = 4200
+const HOLD_MS = 3600
 
 export default function Sealed() {
   const insets = useSafeAreaInsets()
@@ -36,9 +36,6 @@ export default function Sealed() {
         <Animated.Text entering={FadeIn.delay(500).duration(700)} style={s.line}>
           Your future self will receive this in {DREAM_DAYS}d
         </Animated.Text>
-        <Animated.Text entering={FadeIn.delay(1800).duration(900)} style={s.last}>
-          Let’s make dreams happen.
-        </Animated.Text>
       </View>
     </Pressable>
   )
@@ -50,5 +47,4 @@ const s = StyleSheet.create({
   centre: { position: 'absolute', left: 24, right: 24, top: '42%', alignItems: 'center' },
   welcome: { fontSize: 34, fontWeight: '500', color: ob.sand, letterSpacing: -0.5 },
   line: { fontSize: 15, color: ob.sand, marginTop: 10, textAlign: 'center' },
-  last: { fontSize: 15, color: ob.sand, marginTop: 28, opacity: 0.9, fontStyle: 'italic' },
 })
