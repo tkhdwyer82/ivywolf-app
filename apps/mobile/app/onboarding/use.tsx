@@ -2,7 +2,7 @@
 // How will you use Ivy? (P2, Figma 3189:3257). Step 1 of 2. Two big picture cards: "Building & creating" (Creator /
 // Founder) and "I mostly meet & plan" (Professional). The choice only changes what Ivy shows first; it can be switched
 // in Profile. Tapping a card saves the choice and moves to permissions.
-// The card pictures are placeholders until licensed photos are added (CARD_PICTURES below).
+// The card pictures are Figma's (CARD_PICTURES below), at Figma's 353 × 242.
 
 import { useEffect } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -12,8 +12,11 @@ import { router } from 'expo-router'
 import { chooseUse, getOnboarding, type UseMode } from '@/lib/onboarding'
 import { font, ob, Page, Step, Title } from '@/components/onboarding/kit'
 
-/** Drop licensed photos in assets/onboarding/ and require them here, e.g. creator: require('@/assets/onboarding/creator.jpg'). */
-const CARD_PICTURES: Record<UseMode, ImageSource | null> = { creator: null, pro: null }
+/** Figma's card photos (3189:3263, 3189:3270), exported at 2x; Tim holds the rights to use them. */
+const CARD_PICTURES: Record<UseMode, ImageSource | null> = {
+  creator: require('@/assets/onboarding/card-create.jpg'),
+  pro: require('@/assets/onboarding/card-meet.jpg'),
+}
 
 const CARDS: { mode: UseMode; title: string; tag: string; bold: boolean; tint: [string, string] }[] = [
   { mode: 'creator', title: 'Building & creating', tag: 'CREATOR / Founder', bold: true, tint: ['#3A3128', '#1C1C1F'] },
@@ -64,8 +67,8 @@ export default function HowWillYouUse() {
 }
 
 const s = StyleSheet.create({
-  cards: { flex: 1, gap: 12, paddingBottom: 24 },
-  card: { flex: 1, borderRadius: 20, overflow: 'hidden', padding: 14, backgroundColor: ob.ink },
+  cards: { gap: 12, paddingBottom: 24 },
+  card: { width: '100%', aspectRatio: 353 / 242, borderRadius: 20, overflow: 'hidden', padding: 14, backgroundColor: ob.ink },
   shade: { position: 'absolute', left: 0, right: 0, top: 0, height: 110 },
   cardTitle: { color: ob.white, fontSize: 20 },
   tag: {
