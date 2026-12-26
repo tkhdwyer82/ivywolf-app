@@ -12,7 +12,6 @@ import { StatusBar } from 'expo-status-bar'
 import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
 import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
 import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
-import { HAS_SOUNDTRACK } from '@/components/onboarding/Soundtrack'
 import { font, ob } from '@/components/onboarding/kit'
 
 /** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
@@ -30,7 +29,7 @@ export default function Sealed() {
       if (!PORTAL_FILM) return
       const p = createVideoPlayer(PORTAL_FILM)
       p.loop = false
-      p.muted = HAS_SOUNDTRACK
+      p.muted = false
       p.play()
       setPlayer(p)
       return () => {

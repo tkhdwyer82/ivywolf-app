@@ -5,11 +5,11 @@
 // (/onboarding/use → permissions → dream → sealed) shows once before Home. The guards pick the first screen she may
 // see, so the order of the groups below matters.
 // Over the routes (Overlays below): the opening on every later open (components/Opening.tsx), and the setup
-// soundtrack through the setup screens (components/onboarding/Soundtrack.tsx).
+// soundtrack under P2 and P3 (components/onboarding/Soundtrack.tsx).
 
 import { ClerkProvider, useAuth } from '@clerk/clerk-expo'
 import { tokenCache } from '@clerk/clerk-expo/token-cache'
-import { router, Stack } from 'expo-router'
+import { router, Stack, usePathname } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
@@ -129,10 +129,13 @@ function Overlays() {
   const { loaded, state } = useOnboarding()
   const ready = isLoaded && loaded && !!isSignedIn && state.introSeen
   const opening = useOpening(ready && state.completed)
+  const path = usePathname()
+  // The soundtrack is P2 and P3's; the dream gate has its own sound.
+  const soundtrackOn = path === '/onboarding/use' || path === '/onboarding/permissions'
   return (
     <>
       {opening.show ? <Opening onDone={opening.done} /> : null}
-      {ready && !state.completed ? <SetupSoundtrack /> : null}
+      {ready && !state.completed ? <SetupSoundtrack on={soundtrackOn} /> : null}
     </>
   )
 }
