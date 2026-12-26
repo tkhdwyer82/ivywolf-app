@@ -68,20 +68,27 @@ export const lockMinutes = (weakCount: number) => LOCK_MINUTES[Math.min(Math.max
 // Everyday wants — food, shopping, chores, tonight's plans — that aren't a dream for the year ahead.
 const EVERYDAY =
   /\b(eat|eating|ate|dinner|lunch|breakfast|brunch|snack|waffles?|pizza|burger|takeaway|coffee|beer|wine|drink|buy|buying|order|shop|shopping|sneakers|shoes|outfit|watch|netflix|tv|movie|sleep|nap|shower|laundry|clean|tidy|dishes|groceries|tonight|today|tomorrow|this weekend|lol|idk|nothing|whatever|test|asdf)\b/i
-// Words that point at a life a year from now.
+// Words that point at a life a year from now — goals, ventures, work she'd be proud of.
 const MEANING =
-  /\b(build|start|open|launch|found|create|make|write|record|publish|become|learn|master|grow|scale|own|move|travel|live|help|change|career|business|company|studio|brand|book|album|film|family|home|house|freedom|health|healthy|fit|run|marathon|year|life|future|dream|proud|independent|full[- ]time|quit)\b/i
+  /\b(build|start|open|launch|found|create|make|write|record|publish|become|learn|master|grow|scale|own|move|travel|live|help|change|career|business|company|studio|brand|book|album|film|family|home|house|freedom|health|healthy|fit|run|marathon|year|life|future|dream|proud|independent|full[- ]time|quit|kickstarter|crowdfund\w*|fund(ed|ing)?|raise|investors?|startup|product|app|ship|sell out|customers?|followers|audience|community|exhibition|gallery|show|tour|degree|retire|debt[- ]free|million|\d+k)\b/i
 
-/** A strong dream says something about the year ahead; a weak one is an everyday want, a joke or a few letters. */
+/** Keyboard mashing or a word with no vowels: not words at all. */
+const gibberish = (words: string[]) =>
+  words.every((w) => /(.)\1{3,}/.test(w) || (w.length >= 4 && !/[aeiouy]/i.test(w)))
+
+/**
+ * A strong dream says something about the year ahead; a weak one is an everyday want, a joke or a few letters.
+ * Leans generous: a short real goal ("Kickstarter for IVY") passes; the door only closes on the obvious.
+ */
 export function judgeDream(text: string): 'strong' | 'weak' {
   const clean = text.trim()
   const words = clean.split(/\s+/).filter(Boolean)
-  if (words.length < 3) return 'weak'
+  if (words.length < 2 || gibberish(words)) return 'weak'
   const meaning = MEANING.test(clean)
   const everyday = EVERYDAY.test(clean)
-  if (meaning && words.length >= 4) return 'strong'
+  if (meaning) return 'strong'
   if (everyday) return 'weak'
-  return words.length >= 6 ? 'strong' : 'weak'
+  return words.length >= 4 ? 'strong' : 'weak'
 }
 
 export function closeDoor(state: OnboardingState, now = new Date()): OnboardingState {

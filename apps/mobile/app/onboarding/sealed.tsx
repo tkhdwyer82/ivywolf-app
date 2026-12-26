@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar'
 import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
 import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
 import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
+import { HAS_SOUNDTRACK } from '@/components/onboarding/Soundtrack'
 import { font, ob } from '@/components/onboarding/kit'
 
 /** Tim's portal film (26 Dec, 6 s): the walk out to the far side of the door. */
@@ -29,7 +30,7 @@ export default function Sealed() {
       if (!PORTAL_FILM) return
       const p = createVideoPlayer(PORTAL_FILM)
       p.loop = false
-      p.muted = false
+      p.muted = HAS_SOUNDTRACK
       p.play()
       setPlayer(p)
       return () => {

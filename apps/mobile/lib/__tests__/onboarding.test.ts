@@ -39,6 +39,10 @@ describe('onboarding', () => {
     expect(judgeDream('Open my own studio by the sea and make work I’m proud of.')).toBe('strong')
     expect(judgeDream('Launch Ivy Wolf and quit my job')).toBe('strong')
     expect(judgeDream('Walk the length of Japan with my daughter')).toBe('strong')
+    expect(judgeDream('Kickstarter for IVY')).toBe('strong')
+    expect(judgeDream('Get to 10k followers')).toBe('strong')
+    expect(judgeDream('asdfgh jjjjj')).toBe('weak')
+    expect(judgeDream('pizza')).toBe('weak')
   })
 
   it('closes the door for longer each time, never more than 7 days', () => {

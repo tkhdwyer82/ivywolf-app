@@ -4,337 +4,137 @@
 // First run (lib/onboarding): the intro film (/intro) shows once before anything else; after sign-in, setup
 // (/onboarding/use → permissions → dream → sealed) shows once before Home. The guards pick the first screen she may
 // see, so the order of the groups below matters.
-// Every later open (cold, or back after 30+ min away) plays the opening over everything first (components/Opening.tsx).
+// Over the routes (Overlays below): the opening on every later open (components/Opening.tsx), and the setup
+// soundtrack through the setup screens (components/onboarding/Soundtrack.tsx).
 
-import { ClerkProvider, useAuth } from "@clerk/clerk-expo";
-import { tokenCache } from "@clerk/clerk-expo/token-cache";
-import { router, Stack } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { AppState } from "react-native";
-import { StatusBar } from "expo-status-bar";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { color, hero } from "@/lib/theme";
-import { loadOnboarding, useOnboarding } from "@/lib/onboarding";
-import { useFonts } from "expo-font";
-import { FONT_FILES } from "@/components/onboarding/kit";
-import { Opening } from "@/components/Opening";
-import { awayLongEnough } from "@/lib/openings";
+import { ClerkProvider, useAuth } from '@clerk/clerk-expo'
+import { tokenCache } from '@clerk/clerk-expo/token-cache'
+import { router, Stack } from 'expo-router'
+import { useEffect, useRef, useState } from 'react'
+import { AppState } from 'react-native'
+import { StatusBar } from 'expo-status-bar'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { color, hero } from '@/lib/theme'
+import { loadOnboarding, useOnboarding } from '@/lib/onboarding'
+import { useFonts } from 'expo-font'
+import { FONT_FILES } from '@/components/onboarding/kit'
+import { Opening } from '@/components/Opening'
+import { SetupSoundtrack } from '@/components/onboarding/Soundtrack'
+import { awayLongEnough } from '@/lib/openings'
 
-const PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
+const PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!
 
 function Routes() {
-  const { isLoaded, isSignedIn } = useAuth();
-  const onboarding = useOnboarding();
+  const { isLoaded, isSignedIn } = useAuth()
+  const onboarding = useOnboarding()
   // Space Grotesk / Space Mono for the first-run screens; if they fail to load, the system font stands in.
-  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES)
   useEffect(() => {
-    loadOnboarding();
-  }, []);
-  useReminderTaps(isLoaded && !!isSignedIn);
-  const opening = useOpening(
-    isLoaded &&
-      onboarding.loaded &&
-      !!isSignedIn &&
-      onboarding.state.introSeen &&
-      onboarding.state.completed,
-  );
-  if (!isLoaded || !onboarding.loaded || (!fontsLoaded && !fontError))
-    return null;
-  const { introSeen, completed } = onboarding.state;
+    loadOnboarding()
+  }, [])
+  useReminderTaps(isLoaded && !!isSignedIn)
+  if (!isLoaded || !onboarding.loaded || (!fontsLoaded && !fontError)) return null
+  const { introSeen, completed } = onboarding.state
 
   return (
+    <Stack screenOptions={{ contentStyle: { backgroundColor: color.paper }, headerShadowVisible: false }}>
+      {/* P0: the intro film, once, before sign-in (or before setup for someone already signed in). */}
+      <Stack.Protected guard={!introSeen}>
+        <Stack.Screen name="intro" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!isSignedIn && introSeen && completed}>
+        <Stack.Screen name="index" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="idea/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="idea/transcript/[id]" options={{ headerShown: false, presentation: 'modal', contentStyle: { backgroundColor: '#FAFAF7' } }} />
+        {/* Save to (I2): always a sheet sliding up over the idea page, never a push — full height, to the top safe area. */}
+        <Stack.Screen
+          name="idea/save/[id]"
+          options={{
+            headerShown: false,
+            presentation: 'formSheet',
+            sheetAllowedDetents: [1],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+            contentStyle: { backgroundColor: hero.room },
+          }}
+        />
+        {/* View idea (B.8a I3): a bottom sheet over the idea page, like Pinterest's comments — 85 %, drag down to close. */}
+        <Stack.Screen
+          name="idea/view/[id]"
+          options={{
+            headerShown: false,
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.85],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 28,
+            contentStyle: { backgroundColor: hero.room },
+          }}
+        />
+        <Stack.Screen name="idea/edit/[id]" options={{ headerShown: false, presentation: 'modal', contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="mini" options={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: '#000' } }} />
+        <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: hero.room } }} />
+        {/* The Ivy library (inspiration demo): hidden, from a long-press on Home's IVY wordmark. */}
+        <Stack.Screen name="inspiration/index" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="inspiration/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="explore" options={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen
+          name="notes"
+          options={{ title: 'Voice notes', headerBackTitle: 'Home', headerStyle: { backgroundColor: color.paper } }}
+        />
+        <Stack.Screen name="map/index" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="map/new" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="map/island/[i]" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="map/step/[i]/[s]" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="profile" options={{ headerShown: false, contentStyle: { backgroundColor: '#F1F0EC' } }} />
+        <Stack.Screen name="trash" options={{ title: 'Trash', headerBackTitle: 'Voice notes', headerStyle: { backgroundColor: color.paper } }} />
+        <Stack.Screen name="record" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+        <Stack.Screen
+          name="add"
+          options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+        />
+        <Stack.Screen name="connections" options={{ title: 'Connect', headerBackTitle: 'Home', contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="muse" options={{ title: 'Connect your Muse', headerBackTitle: 'Connect', contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="things" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="todo/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="project/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="suggestion/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="recipe/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+        <Stack.Screen name="author/[id]" options={{ headerShown: false, contentStyle: { backgroundColor: hero.room } }} />
+      </Stack.Protected>
+      {/* P2 → P3 → D0/D1 → D2: setup, once, after sign-in. */}
+      <Stack.Protected guard={!!isSignedIn && introSeen && !completed}>
+        <Stack.Screen name="onboarding/use" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#F4F2ED' } }} />
+        <Stack.Screen name="onboarding/permissions" options={{ headerShown: false, contentStyle: { backgroundColor: '#F4F2ED' } }} />
+        <Stack.Screen name="onboarding/dream" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#2A2016' } }} />
+        <Stack.Screen name="onboarding/sealed" options={{ headerShown: false, animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#2A2016' } }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn && introSeen}>
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!isSignedIn}>
+        {/* Dev builds only (app/dev-sign-in.tsx): the simulator's ticket sign-in. */}
+        <Stack.Screen name="dev-sign-in" options={{ headerShown: false }} />
+      </Stack.Protected>
+      {/* Apple / Google sign-in hand-back (app/sso-callback.tsx). */}
+      <Stack.Screen name="sso-callback" options={{ headerShown: false, animation: 'none' }} />
+      {/* Testing: ivywolf://reset-onboarding clears the first-run state. */}
+      <Stack.Screen name="reset-onboarding" options={{ headerShown: false, animation: 'none' }} />
+    </Stack>
+  )
+}
+
+/** What plays over the routes: the opening, and the setup soundtrack while she's in setup. */
+function Overlays() {
+  const { isLoaded, isSignedIn } = useAuth()
+  const { loaded, state } = useOnboarding()
+  const ready = isLoaded && loaded && !!isSignedIn && state.introSeen
+  const opening = useOpening(ready && state.completed)
+  return (
     <>
-      <Stack
-        screenOptions={{
-          contentStyle: { backgroundColor: color.paper },
-          headerShadowVisible: false,
-        }}
-      >
-        {/* P0: the intro film, once, before sign-in (or before setup for someone already signed in). */}
-        <Stack.Protected guard={!introSeen}>
-          <Stack.Screen
-            name="intro"
-            options={{
-              headerShown: false,
-              animation: "fade",
-              contentStyle: { backgroundColor: "#000" },
-            }}
-          />
-        </Stack.Protected>
-        <Stack.Protected guard={!!isSignedIn && introSeen && completed}>
-          <Stack.Screen
-            name="index"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="idea/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="idea/transcript/[id]"
-            options={{
-              headerShown: false,
-              presentation: "modal",
-              contentStyle: { backgroundColor: "#FAFAF7" },
-            }}
-          />
-          {/* Save to (I2): always a sheet sliding up over the idea page, never a push — full height, to the top safe area. */}
-          <Stack.Screen
-            name="idea/save/[id]"
-            options={{
-              headerShown: false,
-              presentation: "formSheet",
-              sheetAllowedDetents: [1],
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 28,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          {/* View idea (B.8a I3): a bottom sheet over the idea page, like Pinterest's comments — 85 %, drag down to close. */}
-          <Stack.Screen
-            name="idea/view/[id]"
-            options={{
-              headerShown: false,
-              presentation: "formSheet",
-              sheetAllowedDetents: [0.85],
-              sheetGrabberVisible: true,
-              sheetCornerRadius: 28,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="idea/edit/[id]"
-            options={{
-              headerShown: false,
-              presentation: "modal",
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="mini"
-            options={{
-              headerShown: false,
-              animation: "none",
-              contentStyle: { backgroundColor: "#000" },
-            }}
-          />
-          <Stack.Screen
-            name="search"
-            options={{
-              headerShown: false,
-              animation: "fade",
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          {/* The Ivy library (inspiration demo): hidden, from a long-press on Home's IVY wordmark. */}
-          <Stack.Screen
-            name="inspiration/index"
-            options={{
-              headerShown: false,
-              animation: "fade",
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="inspiration/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="explore"
-            options={{
-              headerShown: false,
-              animation: "none",
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="notes"
-            options={{
-              title: "Voice notes",
-              headerBackTitle: "Home",
-              headerStyle: { backgroundColor: color.paper },
-            }}
-          />
-          <Stack.Screen
-            name="map/index"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: "#F1F0EC" },
-            }}
-          />
-          <Stack.Screen
-            name="map/new"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: "#F1F0EC" },
-            }}
-          />
-          <Stack.Screen
-            name="map/island/[i]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: "#F1F0EC" },
-            }}
-          />
-          <Stack.Screen
-            name="map/step/[i]/[s]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: "#F1F0EC" },
-            }}
-          />
-          <Stack.Screen
-            name="profile"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: "#F1F0EC" },
-            }}
-          />
-          <Stack.Screen
-            name="trash"
-            options={{
-              title: "Trash",
-              headerBackTitle: "Voice notes",
-              headerStyle: { backgroundColor: color.paper },
-            }}
-          />
-          <Stack.Screen
-            name="record"
-            options={{ headerShown: false, presentation: "fullScreenModal" }}
-          />
-          <Stack.Screen
-            name="add"
-            options={{
-              headerShown: false,
-              presentation: "transparentModal",
-              animation: "fade",
-              contentStyle: { backgroundColor: "transparent" },
-            }}
-          />
-          <Stack.Screen
-            name="connections"
-            options={{
-              title: "Connect",
-              headerBackTitle: "Home",
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="muse"
-            options={{
-              title: "Connect your Muse",
-              headerBackTitle: "Connect",
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="things"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="todo/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="project/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="suggestion/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="recipe/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-          <Stack.Screen
-            name="author/[id]"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: hero.room },
-            }}
-          />
-        </Stack.Protected>
-        {/* P2 → P3 → D0/D1 → D2: setup, once, after sign-in. */}
-        <Stack.Protected guard={!!isSignedIn && introSeen && !completed}>
-          <Stack.Screen
-            name="onboarding/use"
-            options={{
-              headerShown: false,
-              animation: "fade",
-              contentStyle: { backgroundColor: "#F4F2ED" },
-            }}
-          />
-          <Stack.Screen
-            name="onboarding/permissions"
-            options={{
-              headerShown: false,
-              contentStyle: { backgroundColor: "#F4F2ED" },
-            }}
-          />
-          <Stack.Screen
-            name="onboarding/dream"
-            options={{
-              headerShown: false,
-              animation: "fade",
-              contentStyle: { backgroundColor: "#2A2016" },
-            }}
-          />
-          <Stack.Screen
-            name="onboarding/sealed"
-            options={{
-              headerShown: false,
-              animation: "fade",
-              gestureEnabled: false,
-              contentStyle: { backgroundColor: "#2A2016" },
-            }}
-          />
-        </Stack.Protected>
-        <Stack.Protected guard={!isSignedIn && introSeen}>
-          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!isSignedIn}>
-          {/* Dev builds only (app/dev-sign-in.tsx): the simulator's ticket sign-in. */}
-          <Stack.Screen name="dev-sign-in" options={{ headerShown: false }} />
-        </Stack.Protected>
-        {/* Apple / Google sign-in hand-back (app/sso-callback.tsx). */}
-        <Stack.Screen
-          name="sso-callback"
-          options={{ headerShown: false, animation: "none" }}
-        />
-        {/* Testing: ivywolf://reset-onboarding clears the first-run state. */}
-        <Stack.Screen
-          name="reset-onboarding"
-          options={{ headerShown: false, animation: "none" }}
-        />
-      </Stack>
       {opening.show ? <Opening onDone={opening.done} /> : null}
+      {ready && !state.completed ? <SetupSoundtrack /> : null}
     </>
-  );
+  )
 }
 
 /**
@@ -342,26 +142,25 @@ function Routes() {
  * after being away 30+ minutes. Finishing setup in this session doesn't trigger it — she's just seen the gate.
  */
 function useOpening(eligible: boolean) {
-  const [show, setShow] = useState(false);
-  const decided = useRef(false);
-  const leftAt = useRef<number | null>(null);
+  const [show, setShow] = useState(false)
+  const decided = useRef(false)
+  const leftAt = useRef<number | null>(null)
   useEffect(() => {
-    if (decided.current || !eligible) return;
-    decided.current = true;
-    setShow(true);
-  }, [eligible]);
+    if (decided.current || !eligible) return
+    decided.current = true
+    setShow(true)
+  }, [eligible])
   useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => {
-      if (state === "background") leftAt.current = Date.now();
-      else if (state === "active") {
-        if (eligible && awayLongEnough(leftAt.current, Date.now()))
-          setShow(true);
-        leftAt.current = null;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'background') leftAt.current = Date.now()
+      else if (next === 'active') {
+        if (eligible && awayLongEnough(leftAt.current, Date.now())) setShow(true)
+        leftAt.current = null
       }
-    });
-    return () => sub.remove();
-  }, [eligible]);
-  return { show, done: () => setShow(false) };
+    })
+    return () => sub.remove()
+  }, [eligible])
+  return { show, done: () => setShow(false) }
 }
 
 /**
@@ -370,41 +169,28 @@ function useOpening(eligible: boolean) {
  */
 function useReminderTaps(ready: boolean) {
   useEffect(() => {
-    if (!ready) return;
-    let sub: { remove: () => void } | undefined;
-    let gone = false;
-    import("expo-notifications")
+    if (!ready) return
+    let sub: { remove: () => void } | undefined
+    let gone = false
+    import('expo-notifications')
       .then((N) => {
-        if (gone) return;
+        if (gone) return
         N.setNotificationHandler({
-          handleNotification: async () => ({
-            shouldShowBanner: true,
-            shouldShowList: true,
-            shouldPlaySound: true,
-            shouldSetBadge: false,
-          }),
-        });
-        const open = (
-          r: {
-            notification: {
-              request: { content: { data?: Record<string, unknown> } };
-            };
-          } | null,
-        ) => {
-          const id = r?.notification.request.content.data?.todoId;
-          if (typeof id === "string") router.push(`/todo/${id}`);
-        };
-        N.getLastNotificationResponseAsync()
-          .then(open)
-          .catch(() => {});
-        sub = N.addNotificationResponseReceivedListener(open);
+          handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+        })
+        const open = (r: { notification: { request: { content: { data?: Record<string, unknown> } } } } | null) => {
+          const id = r?.notification.request.content.data?.todoId
+          if (typeof id === 'string') router.push(`/todo/${id}`)
+        }
+        N.getLastNotificationResponseAsync().then(open).catch(() => {})
+        sub = N.addNotificationResponseReceivedListener(open)
       })
-      .catch(() => {});
+      .catch(() => {})
     return () => {
-      gone = true;
-      sub?.remove();
-    };
-  }, [ready]);
+      gone = true
+      sub?.remove()
+    }
+  }, [ready])
 }
 
 export default function RootLayout() {
@@ -414,7 +200,8 @@ export default function RootLayout() {
       <ClerkProvider publishableKey={PUBLISHABLE_KEY} tokenCache={tokenCache}>
         <StatusBar style="dark" />
         <Routes />
+        <Overlays />
       </ClerkProvider>
     </GestureHandlerRootView>
-  );
+  )
 }
