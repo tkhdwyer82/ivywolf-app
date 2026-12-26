@@ -7,8 +7,8 @@
 import { useEffect } from 'react'
 import { setAudioModeAsync, useAudioPlayer, type AudioSource } from 'expo-audio'
 
-/** Tim's track, from the file he sends: assets/onboarding/setup-soundtrack.m4a. */
-export const SETUP_SOUNDTRACK: AudioSource | null = null
+/** Tim's track (26 Dec, 2 min 38 s, a 2 s fade in added). */
+export const SETUP_SOUNDTRACK: AudioSource | null = require('@/assets/onboarding/setup-soundtrack.m4a')
 
 export const HAS_SOUNDTRACK = SETUP_SOUNDTRACK !== null
 
@@ -18,7 +18,7 @@ export function SetupSoundtrack() {
     if (!SETUP_SOUNDTRACK) return
     setAudioModeAsync({ playsInSilentMode: true }).catch(() => {})
     player.loop = true
-    player.volume = 0.7
+    player.volume = 0.6
     player.play()
     return () => {
       try {
