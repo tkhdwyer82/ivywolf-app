@@ -15,8 +15,8 @@ import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
 import { HAS_SOUNDTRACK } from '@/components/onboarding/Soundtrack'
 import { font, ob } from '@/components/onboarding/kit'
 
-/** Tim's portal film (26 Dec, 6 s): the walk out to the far side of the door. */
-const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4')
+/** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
+const PORTAL_FILM: VideoSource | null = null
 const PORTAL_MS = PORTAL_FILM ? 6000 : 2600
 const TEXT_HOLD_MS = 3600
 

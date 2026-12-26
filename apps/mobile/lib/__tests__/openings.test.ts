@@ -1,12 +1,11 @@
-import { AWAY_MS, awayLongEnough, nextOpening, parseOpening } from '../openings'
-
-jest.mock('@/assets/openings/screen.mp4', () => 1, { virtual: true })
+import { AWAY_MS, awayLongEnough, nextFilm, parseOpening } from '../openings'
 
 describe('openings', () => {
-  it('takes films and lines in turn, wrapping round', () => {
-    expect(nextOpening(null, 3, 6)).toEqual({ film: 0, line: 0 })
-    expect(nextOpening({ film: 2, line: 5 }, 3, 6)).toEqual({ film: 0, line: 0 })
-    expect(nextOpening({ film: 0, line: 2 }, 3, 6)).toEqual({ film: 1, line: 3 })
+  it('takes the films in turn, wrapping round', () => {
+    expect(nextFilm(null, 3)).toBe(0)
+    expect(nextFilm(0, 3)).toBe(1)
+    expect(nextFilm(2, 3)).toBe(0)
+    expect(nextFilm(0, 1)).toBe(0)
   })
   it('plays again only after a long enough time away', () => {
     expect(awayLongEnough(null, 10)).toBe(false)
@@ -14,7 +13,7 @@ describe('openings', () => {
     expect(awayLongEnough(0, AWAY_MS)).toBe(true)
   })
   it('reads back what it saved', () => {
-    expect(parseOpening('{"film":1,"line":4}')).toEqual({ film: 1, line: 4 })
+    expect(parseOpening('{"film":2}')).toBe(2)
     expect(parseOpening('nope')).toBeNull()
   })
 })

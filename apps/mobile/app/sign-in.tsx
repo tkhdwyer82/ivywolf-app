@@ -6,7 +6,7 @@
 // form over the same backdrop: an existing account gets a sign-in code, a new email gets a sign-up code.
 
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, AppState, KeyboardAvoidingView, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { isClerkAPIResponseError, useSignIn, useSignUp, useSSO } from '@clerk/clerk-expo'
 import { Image } from 'expo-image'
 import * as AuthSession from 'expo-auth-session'
@@ -23,8 +23,8 @@ WebBrowser.maybeCompleteAuthSession()
 const STILL = require('@/assets/onboarding/signin-still.jpg')
 const LOGO = require('@/assets/onboarding/ivy-logo.png')
 const GOOGLE_G = require('@/assets/onboarding/google-g.png')
-/** Drop the film in assets/onboarding/signin.mp4 and set: const SIGNIN_FILM: VideoSource | null = require('@/assets/onboarding/signin.mp4') */
-const SIGNIN_FILM: VideoSource | null = null
+/** Tim's sign-in film (ivy-corner-clean, 26 Dec, 6 s): the figure by the building; loops behind the buttons. */
+const SIGNIN_FILM: VideoSource | null = require('@/assets/onboarding/signin.mp4')
 const TERMS = 'https://ivywolf.com.au/terms'
 const PRIVACY = 'https://ivywolf.com.au/privacy'
 
@@ -55,7 +55,10 @@ export default function SignIn() {
       p.play()
       setPlayer(p)
     }
+    // Back from Apple / Google sign-in or another app: keep the film moving.
+    const wake = AppState.addEventListener('change', (state) => state === 'active' && p?.play())
     return () => {
+      wake.remove()
       WebBrowser.coolDownAsync().catch(() => {})
       if (p) {
         p.pause()
