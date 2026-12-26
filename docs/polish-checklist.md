@@ -76,3 +76,4 @@ apart. `scripts/build-ios.sh` prints the line to add after each build.
 | 43 | PREVIEW: onboarding-intro | be5eba0 |
 | 44 | PREVIEW: onboarding-intro | ee48a80 |
 | 45 | PREVIEW: onboarding-intro | 6f3c82d |
+| 47 | PREVIEW: onboarding-intro | da17d8d |
