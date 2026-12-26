@@ -3,23 +3,28 @@
 // then sealed (D2, 3280:3408): "Welcome" and "Your future self will receive this in 365d" come in over the open
 // portal, and a moment later setup is complete and the guards in app/_layout.tsx open Home. A tap skips ahead.
 // The portal film plays first (PORTAL_FILM); without it, a light opening from the centre over the cave stands in.
+// D2's cave is the clean one, before any text (d2-cave.jpg, the story film's first frame), with "Welcome" near the top
+// as in Figma, and it holds long enough to read before Home.
 
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { Image } from 'expo-image'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useFocusEffect } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from 'expo-video'
 import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
-import { DreamBackdrop } from '@/components/onboarding/DreamBackdrop'
 import { font, ob } from '@/components/onboarding/kit'
 
 /** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
 const PORTAL_FILM: VideoSource | null = null
 const PORTAL_MS = PORTAL_FILM ? 6000 : 2600
-const TEXT_HOLD_MS = 3600
+const TEXT_HOLD_MS = 5000
+const D2_CAVE = require('@/assets/onboarding/d2-cave.jpg')
 
 export default function Sealed() {
+  const insets = useSafeAreaInsets()
   const [phase, setPhase] = useState<'portal' | 'text'>('portal')
   const [player, setPlayer] = useState<VideoPlayer | null>(null)
   const glow = useSharedValue(0)
@@ -64,7 +69,7 @@ export default function Sealed() {
       accessibilityLabel="Continue to Ivy"
     >
       <StatusBar style="light" />
-      <DreamBackdrop dim={0.15} />
+      <Image source={D2_CAVE} style={StyleSheet.absoluteFill} contentFit="cover" />
       {player ? (
         <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
       ) : (
@@ -73,7 +78,7 @@ export default function Sealed() {
         </View>
       )}
       {phase === 'text' ? (
-        <View style={s.centre}>
+        <View style={[s.top, { top: insets.top + 50 }]}>
           <Animated.Text entering={FadeIn.duration(700)} style={s.welcome}>
             Welcome
           </Animated.Text>
@@ -98,7 +103,7 @@ const s = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 60,
   },
-  centre: { position: 'absolute', left: 24, right: 24, top: '42%', alignItems: 'center' },
+  top: { position: 'absolute', left: 24, right: 24, alignItems: 'center' },
   welcome: { fontFamily: font.medium, fontSize: 34, color: ob.sand, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 },
   line: { fontFamily: font.regular, fontSize: 17, color: ob.sand, marginTop: 10, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
 })

@@ -128,7 +128,7 @@ function Overlays() {
   const { isLoaded, isSignedIn } = useAuth()
   const { loaded, state } = useOnboarding()
   const ready = isLoaded && loaded && !!isSignedIn && state.introSeen
-  const opening = useOpening(ready && state.completed)
+  const opening = useOpening(isLoaded && loaded, ready && state.completed)
   const path = usePathname()
   // The soundtrack is P2 and P3's; the dream gate has its own sound.
   const soundtrackOn = path === '/onboarding/use' || path === '/onboarding/permissions'
@@ -144,15 +144,17 @@ function Overlays() {
  * The opening (lib/openings.ts): once when the app starts for someone past first run, and again when she comes back
  * after being away 30+ minutes. Finishing setup in this session doesn't trigger it — she's just seen the gate.
  */
-function useOpening(eligible: boolean) {
+function useOpening(known: boolean, eligible: boolean) {
   const [show, setShow] = useState(false)
   const decided = useRef(false)
   const leftAt = useRef<number | null>(null)
+  // Decided once, as soon as we know who she is: past first run at launch → play it; otherwise not this launch
+  // (signing in or finishing setup later in the session doesn't set it off).
   useEffect(() => {
-    if (decided.current || !eligible) return
+    if (decided.current || !known) return
     decided.current = true
-    setShow(true)
-  }, [eligible])
+    if (eligible) setShow(true)
+  }, [known, eligible])
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
       if (next === 'background') leftAt.current = Date.now()
