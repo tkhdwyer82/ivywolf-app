@@ -69,6 +69,7 @@ import { LinkBanner, LinkLines, type LinkLinesHandle } from '@/components/LinkMo
 import { PinnedRow, pinnedOf } from '@/components/PinnedRow'
 import { MyThingsIcon } from '@/components/MyThingsIcon'
 import { HomeMap } from '@/components/map/HomeMap'
+import { ComingUp } from '@/components/ComingUp'
 import { AvatarInitials } from '@/components/AvatarInitials'
 import { HomeDirectionTile } from '@/components/HomeDirectionTile'
 import { useOpenCredit } from '@/components/useOpenCredit'
@@ -370,6 +371,7 @@ function HomeScreen() {
               ivy && ivy.length > 0 && <IvyNote key={ivy.map((x) => x.text).join('|')} sentences={ivy} dissolve={dissolve} after={ivyAfter} onGone={() => setIvy([])} onPlay={(c) => play('ivy', c.storagePath, c.ms)} />
             )}
             {project === null && !linking ? <HomeMap /> : null}
+            {project === null && !linking ? <ComingUp /> : null}
             {error && <Text style={[type['Body / Small'], styles.error]}>{error}</Text>}
             {failed}
             <PinnedRow cards={pinned} render={(c, w) => tile(c, w, true)} />
@@ -495,6 +497,7 @@ function FirstOpen({ writing, failed }: { writing: boolean; failed: ReactNode })
         <IvyNote sentences={FIRST_LINE} dissolve={false} onGone={() => {}} />
         {failed}
         <HomeMap />
+        <ComingUp />
       </View>
       <View style={[styles.firstHero, styles.firstHeroFlow]}>
         <Text style={styles.firstTitle}>{writing ? 'Ivy is writing it up.' : 'Say an idea out loud.'}</Text>

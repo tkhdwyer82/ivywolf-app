@@ -4,16 +4,17 @@
 // to Set your mountain (/map/new). With a map: "Milestone k of 5", the island she's on (tap → that island), then a
 // sideways row of her next steps — "Step 3 of 5 · Next", the step, its island's due day, Open → the step.
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { font } from '@/components/onboarding/kit'
 import { HeroOnIsland, IslandArt, MOUNTAIN_FILM, Pill, mc } from '@/components/map/kit'
-import { currentIsland, loadGoalMap, shortDay, stepDone, useGoalMap } from '@/lib/goalMap'
+import { currentIsland, loadGoalMap, shortDay, stepDone, stepsDone, useGoalMap } from '@/lib/goalMap'
 
 export function HomeMap() {
   const { loaded, map } = useGoalMap()
+  const [page, setPage] = useState(0)
   useEffect(() => {
     loadGoalMap()
   }, [])
@@ -53,14 +54,32 @@ export function HomeMap() {
       ) : (
         <>
           <Pressable onPress={() => router.push(`/map/island/${here}`)} accessibilityRole="button" accessibilityLabel={`${isl.name}: ${isl.title}`}>
-            <IslandArt index={here} open height={190}>
+            <IslandArt index={here} open height={200}>
               {here === 0 ? <HeroOnIsland /> : null}
               <View style={s.artIn}>
                 <Pill text={here === 4 ? 'The summit' : 'Leave the island'} />
               </View>
+              {/* F1c: expand to the whole map (top left), and the island's progress up the right edge. */}
+              <Pressable onPress={() => router.push('/map')} hitSlop={8} style={s.expand} accessibilityRole="button" accessibilityLabel="Open your map">
+                <SymbolView name="arrow.up.left.and.arrow.down.right" size={13} tintColor={mc.white} />
+              </Pressable>
+              <View style={s.rail} pointerEvents="none">
+                <View style={s.railTrack}>
+                  <View style={[s.railFill, { height: `${Math.round((stepsDone(isl) / Math.max(1, isl.steps.length)) * 100)}%` }]} />
+                </View>
+                <SymbolView name="hourglass" size={12} tintColor={mc.white} />
+              </View>
             </IslandArt>
           </Pressable>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.carousel} style={s.carouselBox}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={s.carousel}
+            style={s.carouselBox}
+            snapToInterval={CARD_W + 10}
+            decelerationRate="fast"
+            onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (CARD_W + 10)))}
+          >
             {(next.length ? next : [{ st: isl.steps[isl.steps.length - 1], j: isl.steps.length - 1 }]).map(({ st, j }, k) => (
               <Pressable key={st.id} onPress={() => router.push(`/map/step/${here}/${j}`)} style={s.next} accessibilityRole="button">
                 <View style={{ flex: 1 }}>
@@ -81,11 +100,20 @@ export function HomeMap() {
               </Pressable>
             ))}
           </ScrollView>
+          {next.length > 1 ? (
+            <View style={s.dots}>
+              {next.map(({ st }, k) => (
+                <View key={st.id} style={[s.dotPage, k === page && s.dotOn]} />
+              ))}
+            </View>
+          ) : null}
         </>
       )}
     </View>
   )
 }
+
+const CARD_W = 290
 
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
@@ -114,8 +142,15 @@ const s = StyleSheet.create({
   artIn: { flex: 1, padding: 10, justifyContent: 'flex-end' },
   carouselBox: { marginHorizontal: -20, marginTop: 10 },
   carousel: { paddingHorizontal: 20, gap: 10 },
+  expand: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(28,28,31,0.55)', alignItems: 'center', justifyContent: 'center' },
+  rail: { position: 'absolute', top: 14, bottom: 12, right: 12, alignItems: 'center', gap: 6 },
+  railTrack: { flex: 1, width: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', justifyContent: 'flex-end', overflow: 'hidden' },
+  railFill: { width: 4, borderRadius: 2, backgroundColor: mc.lime },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, marginTop: 10 },
+  dotPage: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#CFCAC2' },
+  dotOn: { width: 14, backgroundColor: mc.ink },
   next: {
-    width: 290,
+    width: CARD_W,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,

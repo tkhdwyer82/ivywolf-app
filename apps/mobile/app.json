@@ -47,7 +47,7 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Ivy adds ideas with a time, like a shoot, to your calendar when you ask.",
+          "calendarPermission": "Ivy shows what’s coming up on Home, and adds ideas with a time, like a shoot, to your calendar when you ask. Your calendar stays on your phone.",
           "remindersPermission": "Ivy adds to-dos you mention to Reminders when you turn on Add to Reminders."
         }
       ],
