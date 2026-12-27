@@ -21,7 +21,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Animated, { useSharedValue } from 'react-native-reanimated'
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -68,6 +68,7 @@ import { useCardActions } from '@/components/CardActions'
 import { LinkBanner, LinkLines, type LinkLinesHandle } from '@/components/LinkMode'
 import { PinnedRow, pinnedOf } from '@/components/PinnedRow'
 import { MyThingsIcon } from '@/components/MyThingsIcon'
+import { HomeMap } from '@/components/map/HomeMap'
 import { AvatarInitials } from '@/components/AvatarInitials'
 import { HomeDirectionTile } from '@/components/HomeDirectionTile'
 import { useOpenCredit } from '@/components/useOpenCredit'
@@ -368,6 +369,7 @@ function HomeScreen() {
             ) : (
               ivy && ivy.length > 0 && <IvyNote key={ivy.map((x) => x.text).join('|')} sentences={ivy} dissolve={dissolve} after={ivyAfter} onGone={() => setIvy([])} onPlay={(c) => play('ivy', c.storagePath, c.ms)} />
             )}
+            {project === null && !linking ? <HomeMap /> : null}
             {error && <Text style={[type['Body / Small'], styles.error]}>{error}</Text>}
             {failed}
             <PinnedRow cards={pinned} render={(c, w) => tile(c, w, true)} />
@@ -480,21 +482,21 @@ function HeaderActions() {
 const FIRST_LINE: IvySentence[] = [{ text: 'Tap the lime mic and talk. Ideas land here; errands go to My things.', cites: [] }]
 
 /**
- * First open (L1). Ivy's one line, the instruction, and a lime arrow down to the ⊕ — nothing to set up, no empty
+ * First open (L1). Ivy's one line, Your Map (F1: Set your mountain, or the island she's on), the instruction, and a lime arrow down to the ⊕ — nothing to set up, no empty
  * grid. Positions follow the 393 × 852 frame: headline at 330, arrow 660–720 over the nav at 756. Once the first take
  * is in (writing), the arrow goes and the ⊕ shows its listening halo until the card lands.
  */
 function FirstOpen({ writing, failed }: { writing: boolean; failed: ReactNode }) {
   const insets = useSafeAreaInsets()
-  const { height } = useWindowDimensions()
   const still = useSharedValue(0) // nothing scrolls here; the logo row stays
   return (
     <View style={styles.screen}>
       <View style={{ paddingTop: insets.top + LOGO_ROW_H }}>
         <IvyNote sentences={FIRST_LINE} dissolve={false} onGone={() => {}} />
         {failed}
+        <HomeMap />
       </View>
-      <View style={[styles.firstHero, { top: (height * L1.heroTop) / L1.frame }]}>
+      <View style={[styles.firstHero, styles.firstHeroFlow]}>
         <Text style={styles.firstTitle}>{writing ? 'Ivy is writing it up.' : 'Say an idea out loud.'}</Text>
         <Text style={styles.firstBody}>
           {writing
@@ -524,6 +526,7 @@ const styles = StyleSheet.create({
   avatarGlyph: { width: size.icon / 2, height: size.icon / 2 },
   // The list is inset by margin − gutter/2 and every cell pads gutter/2, so tiles sit at the margin, a gutter apart;
   // the list header undoes the inset.
+  firstHeroFlow: { position: 'relative', left: 0, right: 0, marginHorizontal: GRID.margin, marginTop: 12 },
   listHeader: { marginHorizontal: -(GRID.margin - GRID.gutter / 2), paddingBottom: 0 },
   // Each cell pads half a gutter, so tiles sit at the margin, 13 apart; the tile's caption carries the 18 below it.
   cell: { paddingHorizontal: GRID.gutter / 2 },

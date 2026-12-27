@@ -1,0 +1,131 @@
+// apps/mobile/components/map/HomeMap.tsx
+// "Your Map" on Home (Figma F1 "Home (main) · empty state · Set your mountain" 3163:3181 and F1c "Home · goal on top"
+// 3122:2933). No map yet: a scene card with "Set your mountain" and a ⊕, and a row "Step 1 - Change." with Start, both
+// to Set your mountain (/map/new). With a map: "Milestone k of 5", the island she's on (tap → that island), then a
+// sideways row of her next steps — "Step 3 of 5 · Next", the step, its island's due day, Open → the step.
+
+import { useEffect } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { router } from 'expo-router'
+import { SymbolView } from 'expo-symbols'
+import { font } from '@/components/onboarding/kit'
+import { IslandArt, Pill, mc } from '@/components/map/kit'
+import { currentIsland, loadGoalMap, shortDay, stepDone, useGoalMap } from '@/lib/goalMap'
+
+export function HomeMap() {
+  const { loaded, map } = useGoalMap()
+  useEffect(() => {
+    loadGoalMap()
+  }, [])
+  if (!loaded) return null
+
+  const here = map ? currentIsland(map) : 0
+  const isl = map?.islands[here]
+  const next = isl ? isl.steps.map((st, j) => ({ st, j })).filter(({ st }) => !stepDone(st)) : []
+
+  return (
+    <View style={s.wrap}>
+      <View style={s.head}>
+        <SymbolView name="map" size={16} tintColor={mc.ink} />
+        <Text style={s.title}>Your Map</Text>
+        <Text style={s.meta}>{map ? `Milestone ${here + 1} of 5` : 'Not set yet'}</Text>
+      </View>
+
+      {!map || !isl ? (
+        <>
+          <Pressable onPress={() => router.push('/map/new')} accessibilityRole="button" accessibilityLabel="Set your mountain">
+            <IslandArt index={0} open height={190}>
+              <View style={s.emptyIn}>
+                <Text style={s.emptyTitle}>Set your mountain</Text>
+                <View style={s.plus}>
+                  <SymbolView name="plus" size={16} weight="semibold" tintColor={mc.ink} />
+                </View>
+              </View>
+            </IslandArt>
+          </Pressable>
+          <View style={s.stepRow}>
+            <Text style={s.stepRowText}>Step 1 - Change.</Text>
+            <Pressable onPress={() => router.push('/map/new')} style={s.start} accessibilityRole="button">
+              <Text style={s.startText}>Start</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : (
+        <>
+          <Pressable onPress={() => router.push(`/map/island/${here}`)} accessibilityRole="button" accessibilityLabel={`${isl.name}: ${isl.title}`}>
+            <IslandArt index={here} open height={190}>
+              <View style={s.artIn}>
+                <Pill text={here === 4 ? 'The summit' : 'Leave the island'} />
+              </View>
+            </IslandArt>
+          </Pressable>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.carousel} style={s.carouselBox}>
+            {(next.length ? next : [{ st: isl.steps[isl.steps.length - 1], j: isl.steps.length - 1 }]).map(({ st, j }, k) => (
+              <Pressable key={st.id} onPress={() => router.push(`/map/step/${here}/${j}`)} style={s.next} accessibilityRole="button">
+                <View style={{ flex: 1 }}>
+                  <Text style={s.nextMeta}>
+                    Step {j + 1} of {isl.steps.length}
+                    {k === 0 ? ' · Next' : ''}
+                  </Text>
+                  <Text style={s.nextTitle} numberOfLines={2}>
+                    {st.title}
+                  </Text>
+                  <Text style={s.nextMeta}>
+                    {isl.name} · due {shortDay(isl.due)}
+                  </Text>
+                </View>
+                <View style={[s.open, k > 0 && { backgroundColor: '#E6E3DD' }]}>
+                  <Text style={s.openText}>Open</Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      )}
+    </View>
+  )
+}
+
+const s = StyleSheet.create({
+  wrap: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  title: { flex: 1, fontFamily: font.medium, fontSize: 17, color: mc.ink },
+  meta: { fontFamily: font.regular, fontSize: 12, color: mc.muted },
+  emptyIn: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: 14 },
+  emptyTitle: { fontFamily: font.medium, fontSize: 22, color: mc.white, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 8 },
+  plus: { width: 40, height: 40, borderRadius: 20, backgroundColor: mc.white, alignItems: 'center', justifyContent: 'center' },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: mc.white,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: mc.line,
+    paddingLeft: 16,
+    paddingRight: 8,
+    height: 56,
+    marginTop: 10,
+  },
+  stepRowText: { fontFamily: font.medium, fontSize: 15, color: mc.ink },
+  start: { height: 38, paddingHorizontal: 18, borderRadius: 19, backgroundColor: mc.ink, justifyContent: 'center' },
+  startText: { fontFamily: font.medium, fontSize: 14, color: mc.white },
+  artIn: { flex: 1, padding: 10, justifyContent: 'flex-end' },
+  carouselBox: { marginHorizontal: -20, marginTop: 10 },
+  carousel: { paddingHorizontal: 20, gap: 10 },
+  next: {
+    width: 290,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: mc.white,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: mc.line,
+    padding: 14,
+  },
+  nextMeta: { fontFamily: font.regular, fontSize: 12, color: mc.muted },
+  nextTitle: { fontFamily: font.medium, fontSize: 16, color: mc.ink, marginVertical: 3 },
+  open: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: mc.lime, justifyContent: 'center' },
+  openText: { fontFamily: font.medium, fontSize: 14, color: mc.ink },
+})
