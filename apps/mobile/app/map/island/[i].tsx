@@ -7,7 +7,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { font } from '@/components/onboarding/kit'
-import { Back, Countdown, IslandArt, Pill, mc } from '@/components/map/kit'
+import { Back, Countdown, HeroOnIsland, IslandArt, Pill, mc } from '@/components/map/kit'
 import { daysUntil, shortDay, stepDone, stepsDone, ticksDone, unlocked, useGoalMap } from '@/lib/goalMap'
 
 export default function IslandPage() {
@@ -35,6 +35,7 @@ export default function IslandPage() {
       />
       <View style={{ marginTop: 14 }}>
         <IslandArt index={index} open height={200}>
+          {index === 0 ? <HeroOnIsland /> : null}
           <View style={s.artIn}>
             <Pill text={index === 4 ? 'The summit' : 'Leave the island'} />
           </View>

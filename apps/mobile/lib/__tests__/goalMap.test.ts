@@ -44,3 +44,19 @@ describe('goal map', () => {
     expect(parseMap('nope')).toBeNull()
   })
 })
+
+import { goalDate } from '../goalMap'
+
+describe('goalDate', () => {
+  const now = new Date(2026, 11, 27)
+  it('reads the day in a goal, always ahead', () => {
+    expect(goalDate('To get to a 50k Kickstarter by 1st March', now)).toBe('2027-03-01')
+    expect(goalDate('Launch on March 2', now)).toBe('2027-03-02')
+    expect(goalDate('Open the studio 14 Feb 2028', now)).toBe('2028-02-14')
+    expect(goalDate('Done by 1 December', now)).toBe('2027-12-01')
+    expect(goalDate('Ship it by end of April', now)).toBe('2027-04-30')
+    expect(goalDate('10k followers in 6 weeks', now)).toBe('2027-02-07')
+    expect(goalDate('Launch my Kickstarter', now)).toBeNull()
+    expect(goalDate('30 February launch', now)).toBeNull()
+  })
+})

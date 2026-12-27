@@ -37,6 +37,25 @@ export const ISLAND_FILMS: (number | null)[] = [require('@/assets/map/hut-island
 /** Set your mountain (F1's empty state): the cliff over the valley. */
 export const MOUNTAIN_FILM = require('@/assets/map/mountain.mp4')
 
+/** Her hero on the map (Figma CHARACTERS 3353:3386 "Pixel Tim · cut-out"). Everyone gets this one until heroes can be
+ *  made from her own photos. */
+export const HERO = require('@/assets/map/hero-pixel-tim.png')
+
+/** The hero standing on Hut Island's beach with a "You" tag, where Figma G1f puts them (x 46.7 %, feet at 72.5 %). */
+export function HeroOnIsland({ label = 'You' }: { label?: string }) {
+  return (
+    <View pointerEvents="none" style={k.heroAt}>
+      <View style={k.heroTag}>
+        <Text style={k.heroTagText}>{label}</Text>
+      </View>
+      <View style={k.heroBody}>
+        <Image source={HERO} style={StyleSheet.absoluteFill} contentFit="contain" />
+      </View>
+      <View style={k.heroShadow} />
+    </View>
+  )
+}
+
 /** A scene film: muted, looping, behind whatever sits on the card. */
 export function SceneFilm({ source }: { source: number }) {
   const player = useVideoPlayer(source, (p) => {
@@ -109,9 +128,9 @@ export function Progress({ done, of }: { done: number; of: number }) {
   )
 }
 
-export function Back({ dark }: { dark?: boolean }) {
+export function Back({ dark, onPress }: { dark?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} style={[k.back, dark && { backgroundColor: mc.nightCard }]} accessibilityRole="button" accessibilityLabel="Back">
+    <Pressable onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} hitSlop={10} style={[k.back, dark && { backgroundColor: mc.nightCard }]} accessibilityRole="button" accessibilityLabel="Back">
       <SymbolView name="chevron.left" size={16} tintColor={dark ? mc.white : mc.ink} />
     </Pressable>
   )
@@ -128,5 +147,10 @@ export const k = StyleSheet.create({
   countSide: { fontFamily: font.medium, fontSize: 16, color: mc.white, marginTop: 4 },
   bar: { flexDirection: 'row', gap: 4 },
   seg: { flex: 1, height: 8, borderRadius: 2, backgroundColor: mc.line },
+  heroAt: { position: 'absolute', left: '46.7%', top: '50%', height: '25%', alignItems: 'center', transform: [{ translateX: -10 }] },
+  heroTag: { paddingHorizontal: 8, height: 20, borderRadius: 10, backgroundColor: mc.white, justifyContent: 'center', marginBottom: 3 },
+  heroTagText: { fontFamily: font.medium, fontSize: 11, color: mc.ink },
+  heroBody: { flex: 1, aspectRatio: 108 / 228, minHeight: 24 },
+  heroShadow: { width: 22, height: 6, borderRadius: 3, backgroundColor: 'rgba(0,0,0,0.25)', marginTop: -3 },
   back: { width: 36, height: 36, borderRadius: 18, backgroundColor: mc.white, alignItems: 'center', justifyContent: 'center' },
 })

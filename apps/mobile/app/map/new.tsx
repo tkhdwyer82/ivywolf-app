@@ -1,18 +1,21 @@
 // apps/mobile/app/map/new.tsx
-// Set your mountain (Figma G1 "Ask Ivy · what's your mountain" 3115:3020 → G1g "Your first map" 3364:3415).
-// She types a goal (or taps one of four), picks how far away it is, and Ivy draws the map: Claude's plan from the web
-// API, or the phone's starter plan when that can't be reached. G1g shows the five islands; Save my map keeps it.
+// Set your mountain, as Figma runs it: G1 "what's your mountain" 3115:3020 → G1c "Ivy builds the map" 3357:3567 →
+// G1f "Meet your hero" 3364:3378 → G1g "Your first map" 3364:3415.
+// She types a goal (or taps one of four). A day in the goal ("…by 1st March") sets the summit; otherwise she picks how
+// far away it is. Ivy draws the map — Claude's plan from the web API, or the phone's starter plan — while G1c shows her
+// goal as a message, Ivy's reply and the build ticking through. Next · You shows her hero on Hut Island; then G1g, Save.
 
-import { useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import { useAuth } from '@clerk/clerk-expo'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { font } from '@/components/onboarding/kit'
-import { Back, ISLAND_ART, ISLAND_FILMS, SceneFilm, WORLD_ART, mc } from '@/components/map/kit'
-import { addDays, allSteps, HORIZONS, isoDay, saveGoalMap, shortDay, type GoalMap } from '@/lib/goalMap'
+import { SymbolView } from 'expo-symbols'
+import { Back, HeroOnIsland, ISLAND_ART, ISLAND_FILMS, SceneFilm, WORLD_ART, mc } from '@/components/map/kit'
+import { addDays, allSteps, goalDate, HORIZONS, isoDay, saveGoalMap, shortDay, type GoalMap } from '@/lib/goalMap'
 import { buildMap } from '@/lib/goalMapApi'
 
 const SUGGESTED = [
@@ -27,21 +30,31 @@ export default function NewMap() {
   const { getToken } = useAuth()
   const [goal, setGoal] = useState('')
   const [horizon, setHorizon] = useState(1)
+  // A day named in the goal wins until she taps a chip.
+  const [chipPicked, setChipPicked] = useState(false)
+  const named = useMemo(() => goalDate(goal), [goal])
   const [busy, setBusy] = useState(false)
+  const [asked, setAsked] = useState<string | null>(null)
   const [draft, setDraft] = useState<GoalMap | null>(null)
+  const [step, setStep] = useState<'ask' | 'build' | 'hero' | 'map'>('ask')
 
   const build = async (text: string) => {
     const g = text.trim()
     if (g.length < 3 || busy) return
     setGoal(g)
     setBusy(true)
-    const summit = isoDay(addDays(new Date(), HORIZONS[horizon].days))
+    setAsked(g)
+    setStep('build')
+    const fromGoal = chipPicked ? null : goalDate(g)
+    const summit = fromGoal ?? isoDay(addDays(new Date(), HORIZONS[horizon].days))
     const token = await getToken().catch(() => null)
     setDraft(await buildMap(g, summit, token))
     setBusy(false)
   }
 
-  if (draft) return <FirstMap map={draft} onSave={() => (saveGoalMap(draft), router.replace('/map'))} onRedo={() => setDraft(null)} />
+  if (step === 'build' && asked) return <Building goal={asked} map={draft} onNext={() => setStep('hero')} onBack={() => (setStep('ask'), setDraft(null))} />
+  if (step === 'hero') return <MeetHero onNext={() => setStep('map')} />
+  if (step === 'map' && draft) return <FirstMap map={draft} onSave={() => (saveGoalMap(draft), router.replace('/map'))} onRedo={() => (setDraft(null), setStep('ask'))} />
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: mc.paper }}>
@@ -73,11 +86,19 @@ export default function NewMap() {
 
         <Text style={s.overline}>BY WHEN</Text>
         <View style={s.chips}>
-          {HORIZONS.map((h, i) => (
-            <Pressable key={h.label} onPress={() => setHorizon(i)} style={[s.chip, i === horizon && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: i === horizon }}>
-              <Text style={[s.chipText, i === horizon && { color: mc.white }]}>{h.label}</Text>
-            </Pressable>
-          ))}
+          {named && !chipPicked ? (
+            <View style={[s.chip, s.chipOn]}>
+              <Text style={[s.chipText, { color: mc.white }]}>{shortDay(named)} · from your goal</Text>
+            </View>
+          ) : null}
+          {HORIZONS.map((h, i) => {
+            const on = (chipPicked || !named) && i === horizon
+            return (
+              <Pressable key={h.label} onPress={() => (setHorizon(i), setChipPicked(true))} style={[s.chip, on && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                <Text style={[s.chipText, on && { color: mc.white }]}>{h.label}</Text>
+              </Pressable>
+            )
+          })}
         </View>
 
         {busy ? (
@@ -99,6 +120,86 @@ export default function NewMap() {
         )}
       </ScrollView>
     </KeyboardAvoidingView>
+  )
+}
+
+/** G1c: her goal as a message, Ivy's one reply, and the build ticking through; Next · You once the map is drawn. */
+function Building({ goal, map, onNext, onBack }: { goal: string; map: GoalMap | null; onNext: () => void; onBack: () => void }) {
+  const insets = useSafeAreaInsets()
+  const [shown, setShown] = useState(0)
+  const lines = map
+    ? ['5 islands to the summit', `${allSteps(map)} steps · dated to ${shortDay(map.summit)}`, 'Your hero is ready']
+    : ['5 islands to the summit', 'Dating the steps…', 'Your hero is ready']
+  useEffect(() => {
+    if (shown >= lines.length || (!map && shown >= 1)) return
+    const t = setTimeout(() => setShown((n) => n + 1), 700)
+    return () => clearTimeout(t)
+  }, [shown, map, lines.length])
+  const ready = !!map && shown >= lines.length
+  return (
+    <View style={{ flex: 1, backgroundColor: mc.paper }}>
+      <ScrollView contentContainerStyle={[s.page, { paddingTop: insets.top + 8, paddingBottom: 120 }]}>
+        <Back onPress={onBack} />
+        <View style={s.hero}>
+          <Image source={ISLAND_ART[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {ISLAND_FILMS[0] ? <SceneFilm source={ISLAND_FILMS[0]} /> : null}
+        </View>
+        <Animated.View entering={FadeIn} style={s.mine}>
+          <Text style={s.mineText}>{goal}</Text>
+        </Animated.View>
+        <Animated.View entering={FadeIn.delay(400)} style={s.ivyRow}>
+          <Image source={require('@/assets/figma/ivy-face.png')} style={s.ivyFace} contentFit="contain" />
+          <View style={s.ivyBubble}>
+            <Text style={s.ivyText}>Love it. I’ll draw your map — the islands, the steps and the dates — to get you there.</Text>
+          </View>
+        </Animated.View>
+        <Animated.View entering={FadeIn.delay(800)} style={s.buildCard}>
+          <Text style={s.buildOver}>BUILDING YOUR MAP</Text>
+          {lines.map((l, i) => (
+            <Text key={l} style={[s.buildLine, i >= shown && { opacity: 0.35 }]}>
+              {i < shown ? '✓' : '…'} {l}
+            </Text>
+          ))}
+        </Animated.View>
+      </ScrollView>
+      <View style={[s.bottom, { paddingBottom: insets.bottom + 16 }]}>
+        <Pressable onPress={onNext} disabled={!ready} style={[s.dark, !ready && { opacity: 0.35 }]} accessibilityRole="button">
+          {ready ? <Text style={s.darkText}>Next · You</Text> : <ActivityIndicator color={mc.white} />}
+        </Pressable>
+      </View>
+    </View>
+  )
+}
+
+/** G1f: her hero standing on Hut Island. Recreate (from her own photos) is coming. */
+function MeetHero({ onNext }: { onNext: () => void }) {
+  const insets = useSafeAreaInsets()
+  return (
+    <View style={{ flex: 1, backgroundColor: mc.paper }}>
+      <View style={[s.page, { paddingTop: insets.top + 8, flex: 1 }]}>
+        <Back />
+        <View style={[s.hero, { height: 360 }]}>
+          <Image source={ISLAND_ART[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {ISLAND_FILMS[0] ? <SceneFilm source={ISLAND_FILMS[0]} /> : null}
+          <HeroOnIsland />
+        </View>
+        <Text style={s.title}>Meet your hero.</Text>
+        <Text style={s.sub}>This is you on the map. Every step you take, they take too.</Text>
+      </View>
+      <View style={[s.bottom, { paddingBottom: insets.bottom + 16 }]}>
+        <Pressable onPress={onNext} style={s.dark} accessibilityRole="button">
+          <Text style={s.darkText}>Next</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => Alert.alert('Make your hero', 'Soon you’ll be able to make your hero from your own photos, in any style.')}
+          style={s.recreate}
+          accessibilityRole="button"
+        >
+          <SymbolView name="arrow.clockwise" size={13} tintColor={mc.ink} />
+          <Text style={s.recreateText}>Recreate</Text>
+        </Pressable>
+      </View>
+    </View>
   )
 }
 
@@ -153,7 +254,7 @@ const s = StyleSheet.create({
   go: { width: 40, height: 40, borderRadius: 20, backgroundColor: mc.ink, alignItems: 'center', justifyContent: 'center' },
   goText: { color: mc.white, fontSize: 18, fontFamily: font.medium },
   overline: { fontFamily: font.mono, fontSize: 10, color: mc.muted, marginTop: 22, marginBottom: 10, letterSpacing: 0.5 },
-  chips: { flexDirection: 'row', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: mc.white, justifyContent: 'center' },
   chipOn: { backgroundColor: mc.ink },
   chipText: { fontFamily: font.medium, fontSize: 13, color: mc.ink },
@@ -162,6 +263,20 @@ const s = StyleSheet.create({
   tag: { fontFamily: font.monoBold, fontSize: 9, color: '#6B4FD8', marginBottom: 8 },
   cardText: { fontFamily: font.medium, fontSize: 16, color: mc.ink, lineHeight: 20 },
   busy: { fontFamily: font.medium, fontSize: 15, color: mc.ink, marginTop: 28, textAlign: 'center' },
+  mine: { alignSelf: 'flex-end', backgroundColor: mc.ink, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 11, marginTop: 18, maxWidth: '85%' },
+  mineText: { fontFamily: font.medium, fontSize: 15, color: mc.white },
+  ivyRow: { flexDirection: 'row', gap: 10, marginTop: 14, alignItems: 'flex-start' },
+  ivyFace: { width: 30, height: 30, marginTop: 4 },
+  ivyBubble: { flex: 1, backgroundColor: mc.white, borderRadius: 18, padding: 14 },
+  ivyText: { fontFamily: font.regular, fontSize: 15, color: mc.ink, lineHeight: 21 },
+  buildCard: { backgroundColor: mc.ink, borderRadius: 16, padding: 14, marginTop: 10, marginLeft: 40, gap: 4 },
+  buildOver: { fontFamily: font.mono, fontSize: 10, color: 'rgba(255,255,255,0.55)', marginBottom: 4 },
+  buildLine: { fontFamily: font.regular, fontSize: 14, color: mc.white },
+  bottom: { position: 'absolute', left: 20, right: 20, bottom: 0, gap: 14, alignItems: 'center' },
+  dark: { alignSelf: 'stretch', height: 52, borderRadius: 26, backgroundColor: mc.ink, alignItems: 'center', justifyContent: 'center' },
+  darkText: { fontFamily: font.medium, fontSize: 16, color: mc.white },
+  recreate: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  recreateText: { fontFamily: font.medium, fontSize: 14, color: mc.ink },
   nightHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
   nightTitle: { flex: 1, fontFamily: font.medium, fontSize: 18, color: mc.white },
   nightMeta: { fontFamily: font.mono, fontSize: 10, color: 'rgba(255,255,255,0.55)' },

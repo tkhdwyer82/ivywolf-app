@@ -77,6 +77,45 @@ export const HORIZONS = [
   { label: '1 year', days: 365 },
 ] as const
 
+// ── A date in her goal ("…by 1st March", "launch March 2", "end of April", "in 6 weeks") ──────────────────────────
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+const monthIndex = (m: string) => MONTHS.indexOf(m.slice(0, 3).toLowerCase())
+
+/** The day a goal names, as YYYY-MM-DD, always after today (a day already gone this year means next year); else null. */
+export function goalDate(text: string, now = new Date()): string | null {
+  const t = text.toLowerCase()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const future = (m: number, d: number, y?: number) => {
+    let date = new Date(y ?? now.getFullYear(), m, d)
+    if (date.getMonth() !== m) return null // 31 Feb and the like
+    if (!y && date <= today) date = new Date(now.getFullYear() + 1, m, d)
+    return date > today ? isoDay(date) : null
+  }
+  const year = (s?: string) => (s ? Number(s) : undefined)
+  let r: RegExpExecArray | null
+  // "1st March", "1 of March 2027"
+  if ((r = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}\\b(?:,?\\s+(\\d{4}))?`).exec(t))) return future(monthIndex(r[2]), Number(r[1]), year(r[3]))
+  // "March 1st", "March 1, 2027"
+  if ((r = new RegExp(`\\b${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?`).exec(t))) return future(monthIndex(r[1]), Number(r[2]), year(r[3]))
+  // "in 6 weeks", "in 3 months", "in 10 days"
+  if ((r = /\bin\s+(\d{1,3})\s+(day|week|month|year)s?\b/.exec(t))) {
+    const n = Number(r[1])
+    const d = r[2] === 'day' ? addDays(today, n) : r[2] === 'week' ? addDays(today, n * 7) : r[2] === 'month' ? new Date(today.getFullYear(), today.getMonth() + n, today.getDate()) : new Date(today.getFullYear() + n, today.getMonth(), today.getDate())
+    return n > 0 ? isoDay(d) : null
+  }
+  // "by March", "end of March", "in April 2027": the month's last day
+  if ((r = new RegExp(`\\b(?:by|before|end of|in|until)\\s+${MONTH}\\b(?:\\s+(\\d{4}))?`).exec(t))) {
+    const m = monthIndex(r[1])
+    const y = year(r[2])
+    let last = new Date(y ?? now.getFullYear(), m + 1, 0)
+    if (!y && last <= today) last = new Date(now.getFullYear() + 1, m + 1, 0)
+    return last > today ? isoDay(last) : null
+  }
+  return null
+}
+
 // ── Plans ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Spread five island due dates evenly from today to the summit; the last is the summit itself. */
