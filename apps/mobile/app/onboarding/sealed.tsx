@@ -17,9 +17,9 @@ import { createVideoPlayer, VideoView, type VideoPlayer, type VideoSource } from
 import { completeOnboarding, DREAM_DAYS } from '@/lib/onboarding'
 import { font, ob } from '@/components/onboarding/kit'
 
-/** Drop the portal film in assets/onboarding/portal.mp4 and set: const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4') */
-const PORTAL_FILM: VideoSource | null = null
-const PORTAL_MS = PORTAL_FILM ? 6000 : 2600
+/** Tim's portal (Higgsfield, 25 Dec, 8 s): the light opens from the centre of the cave. */
+const PORTAL_FILM: VideoSource | null = require('@/assets/onboarding/portal.mp4')
+const PORTAL_MS = PORTAL_FILM ? 7600 : 2600
 const TEXT_HOLD_MS = 5000
 const D2_CAVE = require('@/assets/onboarding/d2-cave.jpg')
 

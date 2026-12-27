@@ -9,7 +9,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { font } from '@/components/onboarding/kit'
-import { IslandArt, Pill, mc } from '@/components/map/kit'
+import { IslandArt, MOUNTAIN_FILM, Pill, mc } from '@/components/map/kit'
 import { currentIsland, loadGoalMap, shortDay, stepDone, useGoalMap } from '@/lib/goalMap'
 
 export function HomeMap() {
@@ -34,7 +34,7 @@ export function HomeMap() {
       {!map || !isl ? (
         <>
           <Pressable onPress={() => router.push('/map/new')} accessibilityRole="button" accessibilityLabel="Set your mountain">
-            <IslandArt index={0} open height={190}>
+            <IslandArt index={0} open height={190} film={MOUNTAIN_FILM}>
               <View style={s.emptyIn}>
                 <Text style={s.emptyTitle}>Set your mountain</Text>
                 <View style={s.plus}>

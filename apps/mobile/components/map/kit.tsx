@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
+import { useVideoPlayer, VideoView } from 'expo-video'
 import { SymbolView } from 'expo-symbols'
 import { font } from '@/components/onboarding/kit'
 
@@ -31,6 +32,21 @@ export const ISLAND_ART = [
   require('@/assets/map/island-summit.jpg'),
 ]
 export const WORLD_ART = require('@/assets/map/world-map.jpg')
+/** Live scenes, where Tim has one: Hut Island ("Day 1 - Ivy", the TIM hut). The rest show their still. */
+export const ISLAND_FILMS: (number | null)[] = [require('@/assets/map/hut-island.mp4'), null, null, null, null]
+/** Set your mountain (F1's empty state): the cliff over the valley. */
+export const MOUNTAIN_FILM = require('@/assets/map/mountain.mp4')
+
+/** A scene film: muted, looping, behind whatever sits on the card. */
+export function SceneFilm({ source }: { source: number }) {
+  const player = useVideoPlayer(source, (p) => {
+    p.loop = true
+    p.muted = true
+    p.audioMixingMode = 'mixWithOthers'
+    p.play()
+  })
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+}
 
 // Locked scenes (G2): a dusk gradient per island until she arrives.
 const LOCKED: [string, string][] = [
@@ -41,11 +57,15 @@ const LOCKED: [string, string][] = [
   ['#3A2A33', '#B06A48'],
 ]
 
-export function IslandArt({ index, open, height, children }: { index: number; open: boolean; height: number; children?: ReactNode }) {
+export function IslandArt({ index, open, height, film, children }: { index: number; open: boolean; height: number; film?: number; children?: ReactNode }) {
+  const live = film ?? (open ? ISLAND_FILMS[index] : null)
   return (
     <View style={[k.art, { height }]}>
       {open ? (
-        <Image source={ISLAND_ART[index]} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <>
+          <Image source={ISLAND_ART[index]} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {live ? <SceneFilm source={live} /> : null}
+        </>
       ) : (
         <LinearGradient colors={LOCKED[index]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       )}

@@ -7,7 +7,12 @@
 import { File, Paths } from 'expo-file-system'
 
 /** Computer-screen films, taken in turn. Add a file to assets/onboarding/ and a line here to add one to the reel. */
-export const FILMS: number[] = [require('@/assets/onboarding/intro.mp4')]
+export const FILMS: number[] = [
+  require('@/assets/onboarding/intro.mp4'),
+  require('@/assets/openings/screen-glitch.mp4'), // tv_glitch_v2
+  require('@/assets/openings/screen-pixel.mp4'), // ivy-intro-pixel-countdown
+  require('@/assets/openings/screen-final.mp4'), // Final_Intro
+]
 
 /** Away this long, and coming back plays the opening again. */
 export const AWAY_MS = 30 * 60_000

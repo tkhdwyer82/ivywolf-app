@@ -11,7 +11,7 @@ import { useAuth } from '@clerk/clerk-expo'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { font } from '@/components/onboarding/kit'
-import { Back, ISLAND_ART, WORLD_ART, mc } from '@/components/map/kit'
+import { Back, ISLAND_ART, ISLAND_FILMS, SceneFilm, WORLD_ART, mc } from '@/components/map/kit'
 import { addDays, allSteps, HORIZONS, isoDay, saveGoalMap, shortDay, type GoalMap } from '@/lib/goalMap'
 import { buildMap } from '@/lib/goalMapApi'
 
@@ -49,6 +49,7 @@ export default function NewMap() {
         <Back />
         <View style={s.hero}>
           <Image source={ISLAND_ART[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+          {ISLAND_FILMS[0] ? <SceneFilm source={ISLAND_FILMS[0]} /> : null}
         </View>
         <Text style={s.title}>What’s your mountain?</Text>
         <Text style={s.sub}>Say it or type it. Ivy builds the map.</Text>
