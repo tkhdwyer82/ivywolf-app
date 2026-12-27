@@ -1,11 +1,12 @@
 // apps/mobile/components/Wordmark.tsx
-// The IVY wordmark in Home's logo row (Title / Wordmark). Holding it opens the Ivy library test screen (inspiration
+// The IVY logo in Home's logo row (Figma F1 27 Dec: the striped IVY mark, ink, assets/onboarding/ivy-logo.png). Holding it opens the Ivy library test screen (inspiration
 // demo, app/inspiration) — deliberately hidden: no hint, no change to how it looks, and a tap does nothing.
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import * as Haptics from 'expo-haptics'
-import { colour, type } from '@ivywolf/ui'
+import { colour } from '@ivywolf/ui'
 import { useOnboarding } from '@/lib/onboarding'
 import { font } from '@/components/onboarding/kit'
 
@@ -20,11 +21,10 @@ export function Wordmark() {
       }}
       delayLongPress={LIBRARY_HOLD_MS}
       testID="wordmark"
+      accessibilityLabel="IVY"
     >
       <View style={styles.row}>
-        <Text style={styles.wordmark} accessibilityRole="header">
-          IVY
-        </Text>
+        <Image source={require('@/assets/onboarding/ivy-logo.png')} style={styles.logo} tintColor={colour.Ink} contentFit="contain" />
         {/* AFP (2999:2846): "Pro" beside the mark while the Profile switch is on Pro. */}
         {useOnboarding().state.use === 'pro' ? <Text style={styles.mode}>Pro</Text> : null}
       </View>
@@ -34,6 +34,6 @@ export function Wordmark() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  wordmark: type['Title / Wordmark'],
+  logo: { width: 48, height: 27 },
   mode: { fontFamily: font.medium, fontSize: 13, color: colour.Ink, marginBottom: 2 },
 })

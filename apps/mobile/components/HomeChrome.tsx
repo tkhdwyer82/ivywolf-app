@@ -1,6 +1,7 @@
 // apps/mobile/components/HomeChrome.tsx
 // Home's project chips (P1). The nav trio is components/Nav.tsx.
 
+import { Image } from 'expo-image'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { colour, size, type } from '@ivywolf/ui'
 import { GRID } from '@/lib/home'
@@ -24,15 +25,24 @@ export function ProjectChips({
   projects,
   selected,
   onSelect,
+  onThings,
 }: {
   projects: Project[]
   selected: string | null
   onSelect: (id: string | null) => void
+  /** Figma F1: Ivy's face leads the row and opens My things. */
+  onThings?: () => void
 }) {
   const chips: { id: string | null; name: string }[] = [{ id: null, name: 'All' }, ...projects.filter((p) => p.kind !== 'things')]
 
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      {onThings ? (
+        <Pressable onPress={onThings} style={styles.hit} hitSlop={SLOP} accessibilityRole="button" accessibilityLabel="My things" testID="chip-things">
+          <Image source={require('@/assets/figma/ivy-face.png')} style={styles.face} contentFit="contain" />
+          <View style={[styles.rule, styles.ruleOff]} />
+        </Pressable>
+      ) : null}
       {chips.map((c) => {
         const on = c.id === selected
         return (
@@ -49,6 +59,7 @@ export function ProjectChips({
 const styles = StyleSheet.create({
   chips: { paddingHorizontal: GRID.margin, gap: CHIP_GAP, alignItems: 'center' },
   hit: { height: CHIP_ROW_H, justifyContent: 'center' },
+  face: { width: 28, height: 28 },
   chip: { ...type['Heading / Card'], color: colour.Ink },
   rule: { alignSelf: 'stretch', height: RULE_H, borderRadius: RULE_R, backgroundColor: colour.Ink, marginTop: RULE_GAP },
   // Kept in the layout so the label doesn't shift when it's selected.

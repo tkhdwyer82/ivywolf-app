@@ -57,7 +57,7 @@ beforeEach(() => {
 describe('the hidden way in', () => {
   it('holding IVY opens the library; a tap does nothing', async () => {
     await render(<Wordmark />)
-    expect(screen.getByText('IVY')).toBeTruthy()
+    expect(screen.getByLabelText('IVY')).toBeTruthy()
     await fireEvent.press(screen.getByTestId('wordmark'))
     expect(router.push).not.toHaveBeenCalled()
     await fireEvent(screen.getByTestId('wordmark'), 'longPress')

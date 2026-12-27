@@ -8,7 +8,8 @@ import { Nav } from '@/components/Nav'
 import { useBackToTop } from '@/lib/backToTop'
 
 jest.mock('expo-router', () => ({ router: { dismissTo: jest.fn(), push: jest.fn() } }))
-jest.mock('@clerk/clerk-expo', () => ({ useAuth: () => ({ userId: 'u1' }) }))
+jest.mock('@clerk/clerk-expo', () => ({ useAuth: () => ({ userId: 'u1' }), useUser: () => ({ user: null }) }))
+jest.mock('expo-symbols', () => ({ SymbolView: () => null }))
 jest.mock('@/lib/supabase', () => ({ useSupabase: () => ({}) }))
 jest.mock('expo-image', () => ({ Image: () => null }))
 

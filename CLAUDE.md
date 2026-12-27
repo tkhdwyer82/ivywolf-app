@@ -37,11 +37,12 @@ The object is for thinking. The platform is for what you thought.
 - Entity names are canonicalised against the creator's people list (transcripts drift: Arabella → "Abela").
 - A `request` segment is addressed to Ivy. Life-type requests route to the phone (Reminders); idea-type requests draft a board.
 
-## Nav (launch UI, handover v3.2 · Figma 170:2, states 145:5)
-Home · ⊕ · Mini — one white pill with a lime ⊕ disc (components/Nav.tsx, L3b 209:31). Tap ⊕ = record; long-press = Talk / Import / Project.
-Sizes, type and colour come from packages/ui/theme (generated from Figma: `npm run tokens -w @ivywolf/ui`); no hand-typed sizes.
-Search and the avatar (Voice notes) live in Home's header. My things and Ivy Mini are default projects, not tabs.
-Explore, Boards and Life are retired; later rooms and verbs appear only when she has earned them (handover §3).
+## Nav (Figma F1, 27 Dec 2026 — supersedes handover v3.2)
+Tabs: Home · Explore · Profile — three white 48 pt squares, centred (components/Nav.tsx). The old Home · Explore · ⊕ · Mini
+bar is archived in components/archive/NavV4.tsx.
+Home's header: the striped IVY logo, then + (Add to Ivy: Talk first, then Image · Video · Connect · File · Ivy Mini) and the
+chat bubble (Messages, coming). Ivy's face leads the folder row and opens My things.
+Recording starts from + → Talk. Explore, Profile and the goal map are rooms; later verbs appear only when she has earned them.
 
 ## Stack
 Expo (iOS first, web via RN Web later) · Next.js for marketing, admin, MCP server · Supabase (Postgres, storage, RLS) ·

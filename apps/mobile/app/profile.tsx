@@ -19,6 +19,7 @@ import { chooseUse, useOnboarding, type UseMode } from '@/lib/onboarding'
 import { AvatarInitials } from '@/components/AvatarInitials'
 import { font } from '@/components/onboarding/kit'
 import { MODE_LINE, MODE_LABEL, handleOf, weekLine } from '@/lib/profile'
+import { Nav } from '@/components/Nav'
 
 const C = { paper: '#F1F0EC', ink: '#1C1C1F', muted: '#7A766E', chip: '#E6E3DD', lime: '#D9F06F', white: '#FFFFFF', line: '#DED9D4' } as const
 
@@ -82,7 +83,7 @@ export default function Profile() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} showsVerticalScrollIndicator={false}>
         <View style={s.head}>
           <AvatarInitials name={name} uri={user?.hasImage ? user.imageUrl : null} size={56} />
           <View style={{ flex: 1 }}>
@@ -170,6 +171,7 @@ export default function Profile() {
           </View>
         )}
       </ScrollView>
+      <Nav room="profile" />
     </View>
   )
 }

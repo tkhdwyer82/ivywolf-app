@@ -1,6 +1,8 @@
 // apps/mobile/app/add.tsx
-// Add to ideas (P2) — Home's + only; the ⊕ never opens a menu. A sheet over a 50 % ink scrim with options that
-// scroll sideways: Image · Video · Connect · File.
+// Add to Ivy — Home's + (Figma F1, 27 Dec). A sheet over a 50 % ink scrim with options that scroll sideways:
+// Talk · Image · Video · Connect · File · Ivy Mini. Talk (lime) is how she records now the bar has no mic.
+//   Talk — straight into Capture (app/record).
+//   Ivy Mini — the Mini room (app/mini).
 //   Image / Video — pick from the library, upload, then Record asks what it's for (lib/imports.ts).
 //   Connect — the connections list, read-only for now.
 //   File — not yet.
@@ -15,11 +17,13 @@ import { useSupabase } from '@/lib/supabase'
 import { pickImport } from '@/lib/imports'
 import { hero, text } from '@/lib/theme'
 
-const OPTIONS: { key: 'image' | 'video' | 'connect' | 'file'; label: string; line: string; icon: SFSymbol }[] = [
+const OPTIONS: { key: 'talk' | 'image' | 'video' | 'connect' | 'file' | 'mini'; label: string; line: string; icon: SFSymbol }[] = [
+  { key: 'talk', label: 'Talk', line: 'say it out loud — Ivy writes it up', icon: 'mic.fill' },
   { key: 'image', label: 'Image', line: 'a reference, a product shot, a screenshot', icon: 'photo' },
   { key: 'video', label: 'Video', line: 'a saved Reel, a clip from your camera roll', icon: 'video' },
   { key: 'connect', label: 'Connect', line: 'Higgsfield, Canva, ClickUp — as verbs on your ideas', icon: 'link' },
   { key: 'file', label: 'File', line: 'a doc, a brief, a transcript', icon: 'doc' },
+  { key: 'mini', label: 'Ivy Mini', line: 'your Mini, its takes and battery', icon: 'rectangle.portrait' },
 ]
 
 const TILE = 104
@@ -35,6 +39,8 @@ export default function AddToIdeas() {
 
   async function choose(key: (typeof OPTIONS)[number]['key']) {
     setNote(null)
+    if (key === 'talk') return router.replace('/record')
+    if (key === 'mini') return router.replace('/mini')
     if (key === 'connect') return router.replace('/connections')
     if (key === 'file') return setNote('Files are coming — for now, add an image or a video.')
     if (!userId) return
@@ -71,7 +77,7 @@ export default function AddToIdeas() {
         >
           {OPTIONS.map((o) => (
             <Pressable key={o.key} onPress={() => choose(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityLabel={o.label} style={styles.option}>
-              <View style={styles.tile}>
+              <View style={[styles.tile, o.key === 'talk' && styles.talk]}>
                 {busy === o.key ? <ActivityIndicator color={hero.ink} /> : <SymbolView name={o.icon} tintColor={hero.ink} size={30} />}
               </View>
               <Text style={styles.label}>{o.label}</Text>
@@ -100,6 +106,7 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', left: 22 },
   options: { paddingHorizontal: 24, paddingTop: 30, gap: PITCH - TILE },
   option: { width: TILE, alignItems: 'center' },
+  talk: { backgroundColor: '#D9F06F' },
   tile: { width: TILE, height: TILE, borderRadius: 24, backgroundColor: hero.fill, alignItems: 'center', justifyContent: 'center' },
   // Figma: Semibold 14 label; Regular 10.5 secondary line, 120 wide.
   label: { fontSize: 14, fontWeight: '600', color: hero.ink, marginTop: 10 },

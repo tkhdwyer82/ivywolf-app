@@ -21,7 +21,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Animated, { useSharedValue } from 'react-native-reanimated'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -67,10 +67,8 @@ import { Hold, HoldProvider, useHolding } from '@/components/HoldArc'
 import { useCardActions } from '@/components/CardActions'
 import { LinkBanner, LinkLines, type LinkLinesHandle } from '@/components/LinkMode'
 import { PinnedRow, pinnedOf } from '@/components/PinnedRow'
-import { MyThingsIcon } from '@/components/MyThingsIcon'
 import { HomeMap } from '@/components/map/HomeMap'
 import { ComingUp } from '@/components/ComingUp'
-import { AvatarInitials } from '@/components/AvatarInitials'
 import { HomeDirectionTile } from '@/components/HomeDirectionTile'
 import { useOpenCredit } from '@/components/useOpenCredit'
 import { useOnboarding } from '@/lib/onboarding'
@@ -411,7 +409,7 @@ function HomeScreen() {
         hidden={header.hidden}
         logo={<Wordmark />}
         right={<HeaderActions />}
-        chips={<ProjectChips projects={chips} selected={project} onSelect={(id) => (chips.find((p) => p.id === id)?.kind === 'things' ? router.push('/things') : setProject(id))} />}
+        chips={<ProjectChips projects={chips} selected={project} onThings={() => router.push('/things')} onSelect={(id) => (chips.find((p) => p.id === id)?.kind === 'things' ? router.push('/things') : setProject(id))} />}
       />
 
       {deckFocus && !linking && (
@@ -459,29 +457,26 @@ function toRows(groups: DayGroup[], direction: HomeDirection | null): Row[] {
  * shows only until Clerk has loaded her.
  */
 function HeaderActions() {
-  const { user } = useUser()
+  // Figma F1 (27 Dec): + opens Add to Ivy (Talk first); the chat bubble is Messages, with a lime dot when there's news.
   return (
     <>
-      <MyThingsIcon />
-      <Pressable onPress={() => router.push('/search')} hitSlop={TAP_SLOP} accessibilityRole="button" accessibilityLabel="Search">
-        <SymbolView name="magnifyingglass" tintColor={colour.Ink} size={size.icon} />
+      <Pressable onPress={() => router.push('/add')} hitSlop={TAP_SLOP} accessibilityRole="button" accessibilityLabel="Add to Ivy" testID="home-add">
+        <SymbolView name="plus" tintColor={colour.Ink} size={size.icon} weight="medium" />
       </Pressable>
-      <Pressable onPress={() => router.push('/profile')} hitSlop={TAP_SLOP} style={styles.avatar} accessibilityRole="button" accessibilityLabel="Profile">
-        {user ? (
-          <AvatarInitials name={user.fullName ?? user.firstName ?? user.primaryEmailAddress?.emailAddress} uri={user.hasImage ? user.imageUrl : null} size={size.icon} testID="home-avatar" />
-        ) : (
-          <>
-            <Image source={require('@/assets/figma/l1-profile.svg')} style={StyleSheet.absoluteFill} />
-            <Image source={require('@/assets/figma/l1-profile-glyph.svg')} style={styles.avatarGlyph} />
-          </>
-        )}
+      <Pressable
+        onPress={() => Alert.alert('Messages', 'Messages from Ivy and the pros on your island are coming soon.')}
+        hitSlop={TAP_SLOP}
+        accessibilityRole="button"
+        accessibilityLabel="Messages"
+      >
+        <SymbolView name="ellipsis.bubble" tintColor={colour.Ink} size={size.icon} />
       </Pressable>
     </>
   )
 }
 
 // Not from the graph (there is none yet), so no cite: the one line Ivy says before the first card.
-const FIRST_LINE: IvySentence[] = [{ text: 'Tap the lime mic and talk. Ideas land here; errands go to My things.', cites: [] }]
+const FIRST_LINE: IvySentence[] = [{ text: 'Tap + and talk. Ideas land here; errands go to My things.', cites: [] }]
 
 /**
  * First open (L1). Ivy's one line, Your Map (F1: Set your mountain, or the island she's on), the instruction, and a lime arrow down to the ⊕ — nothing to set up, no empty
@@ -507,7 +502,6 @@ function FirstOpen({ writing, failed }: { writing: boolean; failed: ReactNode })
             : 'In the car, on a walk, between takes. Ramble — Ivy writes it up, gives it a frame, and files the errands.'}
         </Text>
       </View>
-      {!writing && <Image source={require('@/assets/figma/l1-arrow.svg')} style={styles.arrow} accessibilityElementsHidden />}
       <CollapsingHeader hidden={still} logo={<Wordmark />} right={<HeaderActions />} />
       <Nav room="home" listening={writing} />
     </View>
