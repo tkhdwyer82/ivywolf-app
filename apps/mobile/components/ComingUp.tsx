@@ -6,7 +6,7 @@
 import { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { Image } from 'expo-image'
 import { font } from '@/components/onboarding/kit'
 import { mc } from '@/components/map/kit'
 import { groupDays, MONTH_LONG, timeLine, WEEKDAY, type CalDay } from '@/lib/comingUp'
@@ -79,7 +79,7 @@ export function ComingUp() {
   return (
     <View style={s.wrap}>
       <View style={s.head}>
-        <SymbolView name="calendar" size={16} tintColor={mc.ink} />
+        <Image source={require('@/assets/figma/f1-calendar.svg')} style={{ width: 20, height: 20 }} />
         <Text style={s.title}>Coming up</Text>
         <Text style={s.meta}>{MONTH_LONG[now.getMonth()]}</Text>
       </View>
@@ -134,8 +134,8 @@ export function ComingUp() {
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 20, paddingBottom: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  title: { flex: 1, fontFamily: font.medium, fontSize: 17, color: mc.ink },
-  meta: { fontFamily: font.regular, fontSize: 12, color: mc.muted },
+  title: { flex: 1, fontFamily: font.medium, fontSize: 18, color: mc.ink },
+  meta: { fontFamily: font.regular, fontSize: 13, color: mc.muted },
   card: { backgroundColor: mc.white, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: mc.line },
   day: { flexDirection: 'row', paddingVertical: 14, paddingHorizontal: 14 },
   dayLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: mc.line, borderStyle: 'dashed' },

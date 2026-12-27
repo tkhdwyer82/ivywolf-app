@@ -5,7 +5,8 @@
 // sideways row of her next steps — "Step 3 of 5 · Next", the step, its island's due day, Open → the step.
 
 import { useEffect, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { font } from '@/components/onboarding/kit'
@@ -14,7 +15,9 @@ import { currentIsland, loadGoalMap, shortDay, stepDone, stepsDone, useGoalMap }
 
 export function HomeMap() {
   const { loaded, map } = useGoalMap()
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState<number | null>(null)
+  const { width } = useWindowDimensions()
+  const side = (width - CARD_W) / 2
   useEffect(() => {
     loadGoalMap()
   }, [])
@@ -22,12 +25,14 @@ export function HomeMap() {
 
   const here = map ? currentIsland(map) : 0
   const isl = map?.islands[here]
-  const next = isl ? isl.steps.map((st, j) => ({ st, j })).filter(({ st }) => !stepDone(st)) : []
+  // F1c: every step of the island in a row, the next one centred, done ones peeking with a tick.
+  const firstOpen = isl ? isl.steps.findIndex((st) => !stepDone(st)) : 0
+  const first = firstOpen < 0 ? Math.max(0, (isl?.steps.length ?? 1) - 1) : firstOpen
 
   return (
     <View style={s.wrap}>
       <View style={s.head}>
-        <SymbolView name="map" size={16} tintColor={mc.ink} />
+        <Image source={require('@/assets/figma/f1-route.svg')} style={{ width: 20, height: 20 }} />
         <Text style={s.title}>Your Map</Text>
         <Text style={s.meta}>{map ? `Milestone ${here + 1} of 5` : 'Not set yet'}</Text>
       </View>
@@ -74,52 +79,62 @@ export function HomeMap() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={s.carousel}
+            contentContainerStyle={[s.carousel, { paddingHorizontal: side }]}
             style={s.carouselBox}
-            snapToInterval={CARD_W + 10}
+            snapToInterval={CARD_W + GAP}
             decelerationRate="fast"
-            onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (CARD_W + 10)))}
+            contentOffset={{ x: first * (CARD_W + GAP), y: 0 }}
+            onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (CARD_W + GAP)))}
           >
-            {(next.length ? next : [{ st: isl.steps[isl.steps.length - 1], j: isl.steps.length - 1 }]).map(({ st, j }, k) => (
-              <Pressable key={st.id} onPress={() => router.push(`/map/step/${here}/${j}`)} style={s.next} accessibilityRole="button">
-                <View style={{ flex: 1 }}>
-                  <Text style={s.nextMeta}>
-                    Step {j + 1} of {isl.steps.length}
-                    {k === 0 ? ' · Next' : ''}
-                  </Text>
-                  <Text style={s.nextTitle} numberOfLines={2}>
-                    {st.title}
-                  </Text>
-                  <Text style={s.nextMeta}>
-                    {isl.name} · due {shortDay(isl.due)}
-                  </Text>
-                </View>
-                <View style={[s.open, k > 0 && { backgroundColor: '#E6E3DD' }]}>
-                  <Text style={s.openText}>Open</Text>
-                </View>
-              </Pressable>
-            ))}
+            {isl.steps.map((st, j) => {
+              const done = stepDone(st)
+              return (
+                <Pressable key={st.id} onPress={() => router.push(`/map/step/${here}/${j}`)} style={[s.next, done && s.nextDone]} accessibilityRole="button">
+                  {done ? (
+                    <View style={s.check}>
+                      <SymbolView name="checkmark" size={11} weight="bold" tintColor={mc.white} />
+                    </View>
+                  ) : null}
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.nextMeta}>
+                      Step {j + 1} of {isl.steps.length}
+                      {j === first && !done ? ' · Next' : done ? ' · Done' : ''}
+                    </Text>
+                    <Text style={[s.nextTitle, done && { color: mc.muted }]} numberOfLines={2}>
+                      {st.title}
+                    </Text>
+                    <Text style={s.nextMeta}>
+                      {isl.name} · due {shortDay(isl.due)}
+                    </Text>
+                  </View>
+                  {!done ? (
+                    <View style={[s.open, j !== first && s.openQuiet]}>
+                      <Text style={s.openText}>Open</Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              )
+            })}
           </ScrollView>
-          {next.length > 1 ? (
-            <View style={s.dots}>
-              {next.map(({ st }, k) => (
-                <View key={st.id} style={[s.dotPage, k === page && s.dotOn]} />
-              ))}
-            </View>
-          ) : null}
+          <View style={s.dots}>
+            {isl.steps.map((st, k) => (
+              <View key={st.id} style={[s.dotPage, k === (page ?? first) && s.dotOn]} />
+            ))}
+          </View>
         </>
       )}
     </View>
   )
 }
 
-const CARD_W = 290
+const CARD_W = 286
+const GAP = 10
 
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  title: { flex: 1, fontFamily: font.medium, fontSize: 17, color: mc.ink },
-  meta: { fontFamily: font.regular, fontSize: 12, color: mc.muted },
+  title: { flex: 1, fontFamily: font.medium, fontSize: 18, color: mc.ink },
+  meta: { fontFamily: font.regular, fontSize: 13, color: mc.muted },
   emptyIn: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: 14 },
   emptyTitle: { fontFamily: font.medium, fontSize: 22, color: mc.white, textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 8 },
   plus: { width: 40, height: 40, borderRadius: 20, backgroundColor: mc.white, alignItems: 'center', justifyContent: 'center' },
@@ -140,8 +155,8 @@ const s = StyleSheet.create({
   start: { height: 38, paddingHorizontal: 18, borderRadius: 19, backgroundColor: mc.ink, justifyContent: 'center' },
   startText: { fontFamily: font.medium, fontSize: 14, color: mc.white },
   artIn: { flex: 1, padding: 10, justifyContent: 'flex-end' },
-  carouselBox: { marginHorizontal: -20, marginTop: 10 },
-  carousel: { paddingHorizontal: 20, gap: 10 },
+  carouselBox: { marginHorizontal: -20, marginTop: 12 },
+  carousel: { gap: GAP },
   expand: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(28,28,31,0.55)', alignItems: 'center', justifyContent: 'center' },
   rail: { position: 'absolute', top: 14, bottom: 12, right: 12, alignItems: 'center', gap: 6 },
   railTrack: { flex: 1, width: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', justifyContent: 'flex-end', overflow: 'hidden' },
@@ -162,6 +177,9 @@ const s = StyleSheet.create({
   },
   nextMeta: { fontFamily: font.regular, fontSize: 12, color: mc.muted },
   nextTitle: { fontFamily: font.medium, fontSize: 16, color: mc.ink, marginVertical: 3 },
-  open: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: mc.lime, justifyContent: 'center' },
+  open: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: mc.lime, borderWidth: 1, borderColor: mc.ink, justifyContent: 'center' },
+  openQuiet: { backgroundColor: '#EEEBE6', borderColor: 'transparent' },
+  nextDone: { opacity: 0.75 },
+  check: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#8A857D', alignItems: 'center', justifyContent: 'center' },
   openText: { fontFamily: font.medium, fontSize: 14, color: mc.ink },
 })

@@ -461,7 +461,7 @@ function HeaderActions() {
   return (
     <>
       <Pressable onPress={() => router.push('/add')} hitSlop={TAP_SLOP} accessibilityRole="button" accessibilityLabel="Add to Ivy" testID="home-add">
-        <SymbolView name="plus" tintColor={colour.Ink} size={size.icon} weight="medium" />
+        <Image source={require('@/assets/figma/f1-plus.svg')} style={styles.headerIcon} />
       </Pressable>
       <Pressable
         onPress={() => Alert.alert('Messages', 'Messages from Ivy and the pros on your island are coming soon.')}
@@ -469,7 +469,8 @@ function HeaderActions() {
         accessibilityRole="button"
         accessibilityLabel="Messages"
       >
-        <SymbolView name="ellipsis.bubble" tintColor={colour.Ink} size={size.icon} />
+        <Image source={require('@/assets/figma/f1-chat.svg')} style={styles.headerIcon} />
+        <View style={styles.unread} />
       </Pressable>
     </>
   )
@@ -524,6 +525,8 @@ const styles = StyleSheet.create({
   // The list is inset by margin − gutter/2 and every cell pads gutter/2, so tiles sit at the margin, a gutter apart;
   // the list header undoes the inset.
   firstHeroFlow: { position: 'relative', left: 0, right: 0, marginHorizontal: GRID.margin, marginTop: 12 },
+  headerIcon: { width: 28, height: 28 },
+  unread: { position: 'absolute', top: -2, right: -3, width: 10, height: 10, borderRadius: 5, backgroundColor: '#D9FF33' },
   listHeader: { marginHorizontal: -(GRID.margin - GRID.gutter / 2), paddingBottom: 0 },
   // Each cell pads half a gutter, so tiles sit at the margin, 13 apart; the tile's caption carries the 18 below it.
   cell: { paddingHorizontal: GRID.gutter / 2 },

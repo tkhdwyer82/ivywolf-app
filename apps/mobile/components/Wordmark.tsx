@@ -1,5 +1,5 @@
 // apps/mobile/components/Wordmark.tsx
-// The IVY logo in Home's logo row (Figma F1 27 Dec: the striped IVY mark, ink, assets/onboarding/ivy-logo.png). Holding it opens the Ivy library test screen (inspiration
+// The IVY logo in Home's logo row (Figma F1c "IVY logo (new)" 3122:3416, assets/figma/f1-logo.svg). Holding it opens the Ivy library test screen (inspiration
 // demo, app/inspiration) — deliberately hidden: no hint, no change to how it looks, and a tap does nothing.
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -24,7 +24,7 @@ export function Wordmark() {
       accessibilityLabel="IVY"
     >
       <View style={styles.row}>
-        <Image source={require('@/assets/onboarding/ivy-logo.png')} style={styles.logo} tintColor={colour.Ink} contentFit="contain" />
+        <Image source={require('@/assets/figma/f1-logo.svg')} style={styles.logo} contentFit="contain" />
         {/* AFP (2999:2846): "Pro" beside the mark while the Profile switch is on Pro. */}
         {useOnboarding().state.use === 'pro' ? <Text style={styles.mode}>Pro</Text> : null}
       </View>
@@ -34,6 +34,6 @@ export function Wordmark() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  logo: { width: 48, height: 27 },
+  logo: { width: 67, height: 24 },
   mode: { fontFamily: font.medium, fontSize: 13, color: colour.Ink, marginBottom: 2 },
 })

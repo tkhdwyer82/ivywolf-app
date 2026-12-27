@@ -39,7 +39,7 @@ export function ProjectChips({
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
       {onThings ? (
         <Pressable onPress={onThings} style={styles.hit} hitSlop={SLOP} accessibilityRole="button" accessibilityLabel="My things" testID="chip-things">
-          <Image source={require('@/assets/figma/ivy-face.png')} style={styles.face} contentFit="contain" />
+          <Image source={require('@/assets/figma/f1-face.svg')} style={styles.face} contentFit="contain" />
           <View style={[styles.rule, styles.ruleOff]} />
         </Pressable>
       ) : null}
@@ -59,7 +59,7 @@ export function ProjectChips({
 const styles = StyleSheet.create({
   chips: { paddingHorizontal: GRID.margin, gap: CHIP_GAP, alignItems: 'center' },
   hit: { height: CHIP_ROW_H, justifyContent: 'center' },
-  face: { width: 28, height: 28 },
+  face: { width: 28, height: 37 },
   chip: { ...type['Heading / Card'], color: colour.Ink },
   rule: { alignSelf: 'stretch', height: RULE_H, borderRadius: RULE_R, backgroundColor: colour.Ink, marginTop: RULE_GAP },
   // Kept in the layout so the label doesn't shift when it's selected.

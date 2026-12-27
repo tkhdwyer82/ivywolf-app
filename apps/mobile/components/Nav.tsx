@@ -1,12 +1,12 @@
 // apps/mobile/components/Nav.tsx
 // The tabs (Figma F1 "Tabs · Home Explore Profile" 3163:3746, 27 Dec): three white 48 pt squares, 8 apart, centred
-// over the bottom — Home (house), Explore (compass), Profile (her photo). The selected room's glyph goes heavy.
+// over the bottom — Home (house), Explore (compass), Profile (her photo). Glyphs are Figma's (assets/figma/f1-*.svg).
 // Recording moved off the bar: Home's + opens Add to Ivy, whose first option is Talk (app/add.tsx). Ivy Mini is reached
 // from there too. The previous bar (Home · Explore · ⊕ · Mini) is archived in components/archive/NavV4.tsx.
 
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { Image } from 'expo-image'
 import { useUser } from '@clerk/clerk-expo'
 import { colour, size } from '@ivywolf/ui'
 import { BAR_BOTTOM } from '@/components/ActionBar'
@@ -36,7 +36,7 @@ export function Nav({ room, onHome }: { room: Room; listening?: boolean; onHome?
   return (
     <View style={styles.bar} pointerEvents="box-none">
       <Pressable onPress={goHome} style={({ pressed }) => [styles.tile, pressed && styles.pressed]} accessibilityRole="tab" accessibilityLabel="Home" accessibilityState={{ selected: room === 'home' }} testID="nav-home">
-        <SymbolView name={room === 'home' ? 'house.fill' : 'house'} size={22} tintColor={colour.Ink} />
+        <Image source={require('@/assets/figma/f1-home.svg')} style={[styles.glyph, room !== 'home' && styles.rest]} />
       </Pressable>
       <Pressable
         onPress={() => room !== 'explore' && router.push('/explore')}
@@ -46,7 +46,7 @@ export function Nav({ room, onHome }: { room: Room; listening?: boolean; onHome?
         accessibilityState={{ selected: room === 'explore' }}
         testID="nav-explore"
       >
-        <SymbolView name="safari" size={22} weight={room === 'explore' ? 'bold' : 'regular'} tintColor={colour.Ink} />
+        <Image source={require('@/assets/figma/f1-explore.svg')} style={[styles.glyph, room !== 'explore' && styles.rest]} />
       </Pressable>
       <Pressable
         onPress={() => room !== 'profile' && router.push('/profile')}
@@ -82,4 +82,6 @@ const styles = StyleSheet.create({
   },
   on: { borderWidth: 1.5, borderColor: colour.Ink },
   pressed: { transform: [{ scale: 0.96 }] },
+  glyph: { width: 24, height: 24 },
+  rest: { opacity: 0.85 },
 })
